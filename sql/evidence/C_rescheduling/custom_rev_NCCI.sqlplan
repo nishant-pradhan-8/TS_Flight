@@ -1,0 +1,7 @@
+<!--
+  Perf NCCI custom_rev plan was truncated by sqlcmd line length in 04_optimization_output.txt.
+  Reliable evidence for NCCI mode: STATISTICS IO at ~2M rows —
+    Table TICKET logical reads=0, lob logical reads=1587, Segment reads=3, segment skipped=0
+    → columnstore segment scan / batch-mode path.
+  See 04_optimization_output.txt around "NCCI STATISTICS IO sample".
+-->

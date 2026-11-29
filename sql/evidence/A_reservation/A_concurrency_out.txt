@@ -1,0 +1,27 @@
+NOT EXECUTED A_concurrency last-seat race (manual two-session)
+---
+Session 1 and Session 2: connect to TSI_DB with -I (QUOTED_IDENTIFIER ON).
+ 
+-- 0) Finder (run once in either session):
+SELECT TOP 1 sf.scheduled_flight_id, fare.class_code,
+       acc.seat_capacity - COUNT(t.ticket_id) AS seats_left, f.airline_id
+FROM dbo.SCHEDULED_FLIGHT sf
+JOIN dbo.FLIGHT f ON f.flight_id = sf.flight_id
+JOIN dbo.AIRCRAFT_CLASS_CAPACITY acc ON acc.aircraft_code = sf.aircraft_code
+JOIN dbo.SCHEDULED_FLIGHT_FARE fare ON fare.scheduled_flight_id = sf.scheduled_flight_id AND fare.class_code = acc.class_code
+LEFT JOIN dbo.TICKET t ON t.scheduled_flight_id = sf.scheduled_flight_id AND t.class_code = fare.class_code
+  AND t.status_code IN ('CONFIRMED','RESCHEDULED') AND t.occupies_seat = 1
+WHERE sf.departure_dt >= '2026-12-01 00:00:00 +08:00'
+GROUP BY sf.scheduled_flight_id, fare.class_code, acc.seat_capacity, f.airline_id
+HAVING acc.seat_capacity - COUNT(t.ticket_id) = 1;
+ 
+-- 1) Each session prepares its own customer/passenger and TicketLineType
+--    for that flight/class (one adult OW CARD, @RequestDateTime fixed).
+ 
+-- 2) Synchronize: both sessions run BEGIN TRANSACTION; then both call
+--    EXEC dbo.usp_CreateBooking ... at the same time.
+ 
+-- 3) Expected: exactly one session COMMITs successfully; the other
+--    raises 50120 SEAT_CAPACITY (UPDLOCK/HOLDLOCK on fare row serializes).
+ 
+-- 4) ROLLBACK both sessions afterward so baseline data is unchanged.

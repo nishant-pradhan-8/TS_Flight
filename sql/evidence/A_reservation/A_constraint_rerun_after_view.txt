@@ -1,0 +1,2 @@
+PASS A_C01 duplicate active ticket rejected expected=2601/2627 actual=2601
+PASS A_C02 re-book after CANCELLED expected=success actual=success

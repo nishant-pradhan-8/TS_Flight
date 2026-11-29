@@ -1,0 +1,48 @@
+03_trigger.sql: baseline — CREDIT_USAGE non-CREDIT_ACCOUNT method (expect 0)
+credit_entry_id payment_id  payment_method_code
+--------------- ----------- -------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CREDIT_USAGE customer mismatch (expect 0)
+credit_entry_id payment_id  customer_id account_customer_id
+--------------- ----------- ----------- -------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CREDIT_USAGE before issue_date (EXPECT 1 seeded row — reported, not altered)
+credit_entry_id payment_id  issue_date       pay_date        
+--------------- ----------- ---------------- ----------------
+              4          37       2025-05-07       2025-04-29
+
+(1 rows affected)
+03_trigger.sql: baseline — CREDIT_USAGE after expiry (R17 predicate, expect 0)
+credit_entry_id payment_id  expiry_date      pay_date        
+--------------- ----------- ---------------- ----------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CREDIT_USAGE overdraw (R17, expect 0)
+credit_entry_id amount_issued used                                    
+--------------- ------------- ----------------------------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CREDIT_USAGE payment overrun (expect 0)
+payment_id  amount       applied                                 
+----------- ------------ ----------------------------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CANCELLATION after departure (expect 0)
+cancellation_id cancelled_datetime                            departure_dt                                 
+--------------- --------------------------------------------- ---------------------------------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CANCELLATION 24h credit/forfeit (expect 0)
+cancellation_id credit_issued forfeited_amount cancelled_datetime                            departure_dt                                 
+--------------- ------------- ---------------- --------------------------------------------- ---------------------------------------------
+
+(0 rows affected)
+03_trigger.sql: baseline — CANCELLATION total = ticket value (expect 0)
+cancellation_id recorded      ticket_total                            
+--------------- ------------- ----------------------------------------
+
+(0 rows affected)
+03_trigger.sql: created dbo.trg_CREDIT_USAGE_validate.
+03_trigger.sql: created dbo.trg_CANCELLATION_validate.

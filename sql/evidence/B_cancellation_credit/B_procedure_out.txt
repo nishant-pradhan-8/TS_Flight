@@ -1,0 +1,11 @@
+PASS B_P01 cancel 25h CREDIT expected=CREDIT/135.15/2027-11-30 actual=CREDIT/135.15/2027-11-30
+PASS B_P02 exactly 24h CREDIT expected=CREDIT actual=CREDIT
+PASS B_P03 23h59m FORFEITED expected=FORFEITED/no entry actual=FORFEITED/ce=0
+PASS B_P04 reuse CREDIT_ACCOUNT expected=1 acct/2 entries actual=1/2
+PASS B_P05 total extras+UM+reschedule expected=300.00 actual=300.00
+PASS B_P06 already cancelled expected=50202 actual=50202
+PASS B_P07 past flight expected=50203 actual=50203
+PASS B_P08 unknown ticket expected=50201 actual=50201
+PASS B_P09 child left unaccompanied expected=50204 actual=50204
+PASS B_P10 lap infant orphan expected=50205 actual=50205
+PASS B_P11 zero-value ticket expected=50206 actual=50206

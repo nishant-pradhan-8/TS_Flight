@@ -1,0 +1,6 @@
+<!--
+  Perf BASE custom_rev plan was truncated by sqlcmd line length in 04_optimization_output.txt.
+  Reliable evidence for BASE mode: STATISTICS IO at ~2M rows —
+    Table TICKET logical reads=22636 (rowstore); ActualExecutionMode=Row (no Segment reads).
+  See 04_optimization_output.txt around "BASE STATISTICS IO sample".
+-->

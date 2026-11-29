@@ -1,0 +1,30 @@
+PASS A_P01 one-way adult expected=success actual=success
+PASS A_P02 round trip expected=success actual=success
+PASS A_P03 3-segment multi-city expected=success actual=success
+PASS A_P04 family LAP+SEAT expected=success actual=success
+PASS A_P05 8yo mandatory UM expected=success actual=success
+PASS A_P06 15yo optional UM expected=success actual=success
+PASS A_P07 wheelchair expected=success actual=success
+PASS A_P08 meal expected=success actual=success
+PASS A_P09 extra baggage expected=success actual=success
+PASS A_P10 exactly at cap expected=success actual=success
+PASS A_P11 credit FIFO expected=early50_then_late actual=early50.00_late80.00
+PASS A_N01 airline mismatch expected=50106 actual=50106
+PASS A_N02 cap+1 expected=50111 actual=50111
+PASS A_N03 sold-out expected=50120 actual=50120
+PASS A_N04 8yo alone without UM expected=50116 actual=50116
+PASS A_N05 8yo on airline without UM expected=50116 actual=50116
+PASS A_N06 5yo alone expected=50116 actual=50116
+PASS A_N07 lap without adult expected=50114 actual=50114
+PASS A_N08 two lap infants expected=50115 actual=50115
+PASS A_N09 wheelchair not offered expected=50117 actual=50117
+PASS A_N10 meal not offered expected=50118 actual=50118
+PASS A_N11 child meal for 12yo expected=50118 actual=50118
+PASS A_N12 meal for infant expected=50118 actual=50118
+PASS A_N13 RT not reversing expected=50108 actual=50108
+PASS A_N14 MC out of order expected=50108 actual=50108
+PASS A_N15 flight in the past expected=50107 actual=50107
+PASS A_N16 gap-rule overlap expected=50121 actual=50121
+PASS A_N17 expired/other credit expected=50123 actual=50123
+PASS A_N18 UM on adult expected=50116 actual=50116
+--- A_procedure summary pass=29 fail=0 ---

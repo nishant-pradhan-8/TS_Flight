@@ -1,0 +1,15 @@
+{
+  "mssql.connections": [
+    {
+      "profileName": "TSI_DB (Docker tsi-mssql)",
+      "server": "localhost,14333",
+      "database": "TSI_DB",
+      "authenticationType": "SqlLogin",
+      "user": "sa",
+      "password": "Tsi_Passw0rd!",
+      "encrypt": "Mandatory",
+      "trustServerCertificate": true,
+      "connectTimeout": 30
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+t              c           chk        
+-------------- ----------- -----------
+BOOKING              24509 -2058579917
+CANCELLATION          4297 -1337085481
+CREDIT_ENTRY          3435  1610956743
+CREDIT_USAGE           143  -945537586
+PASSENGER            25009   195325579
+PAYMENT              26341   181634648
+RESCHEDULE_LOG        1776  -834212193
+TICKET               78379 -1065303264

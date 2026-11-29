@@ -1,0 +1,8 @@
+PASS C_T01 route mismatch expected=50350 actual=50350
+PASS C_T02 no fare expected=50351 actual=50351
+PASS C_T03 request <24h expected=50352 actual=50352
+PASS C_T04 outside 1y expected=50353 actual=50353
+PASS C_T05 booking/airline mismatch expected=50350|50354 actual=50350
+PASS C_T05b booking airline mismatch expected=50354 actual=50354
+PASS C_T06 chain break expected=50355 actual=50355
+PASS C_T07 valid insert accepted expected=accepted actual=accepted

@@ -1,0 +1,27 @@
+PASS C_P01 same route +7d expected=RESCHEDULED actual=RESCHEDULED
+PASS C_P02 double reschedule chain expected=2 logs old=sf2 actual=logs=2 old=2064
+PASS C_P03 positive fare diff expected=fee+50.00 actual=125.00+50.00
+PASS C_P04 cheaper fare diff=0 expected=0 actual=0.00
+PASS C_P05 adult+infant both moved; infant fare_diff uses lap% expected=adt=50.00 inf=5.00 actual=adt=50.00 inf=5.00
+PASS C_P06 meal cleared expected=1/NULL actual=1/NULL
+PASS C_P07 exactly 24h reschedule expected=RESCHEDULED actual=RESCHEDULED
+ticket_id   outcome    total_value  credit_issued forfeited_amount credit_expiry_date
+----------- ---------- ------------ ------------- ---------------- ------------------
+     100435 FORFEITED        135.15           .00           135.15               NULL
+ticket_id   outcome                          old_scheduled_flight_id new_scheduled_flight_id reschedule_fee fare_difference_charged total_charged meal_cleared
+----------- -------------------------------- ----------------------- ----------------------- -------------- ----------------------- ------------- ------------
+     100435 FORFEITED_AS_CANCELLATION                           2101                    NULL            .00                     .00           .00            0
+PASS C_P08 23h59m forfeit expected=CANCELLED/no log actual=CANCELLED/logs=0
+PASS C_P09 beyond 1y expected=50310 actual=50310
+PASS C_P10 different route expected=50307 actual=50307
+PASS C_P11 different airline expected=50307 actual=50307
+PASS C_P12 class not available expected=50308 actual=50308
+PASS C_P13 full flight expected=50311 actual=50311
+PASS C_P14 lap infant alone expected=50313 actual=50313
+PASS C_P15 child separated expected=50314 actual=50314
+PASS C_P16 adult leaves child expected=50315 actual=50315
+PASS C_P17 gap rule expected=50312 actual=50312
+PASS C_P18 already cancelled expected=50302 actual=50302
+PASS C_P19 past flight expected=50303 actual=50303
+PASS C_P20 same flight expected=50305 actual=50305
+PASS C_P21 CREDIT_ACCOUNT rejected expected=50304 actual=50304

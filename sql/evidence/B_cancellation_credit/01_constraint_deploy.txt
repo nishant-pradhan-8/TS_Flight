@@ -1,0 +1,7 @@
+01_constraint.sql: baseline passport format violations (expect 0)
+passenger_id passport_number      passport_len
+------------ -------------------- ------------
+
+(0 rows affected)
+01_constraint.sql: baseline OK — 0 violating passport_number rows.
+01_constraint.sql: created CK_PASSENGER_passport_format WITH CHECK.

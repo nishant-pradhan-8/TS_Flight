@@ -1,0 +1,8 @@
+PASS B_T01 other customer credit expected=50251 actual=50251
+PASS B_T02 expired credit expected=50253 actual=50253
+PASS B_T03 before issue date expected=50252 actual=50252
+PASS B_T04 overdraw expected=50254 actual=50254
+PASS B_T05 non-credit payment expected=50250 actual=50250
+PASS B_T06 payment overrun expected=50255 actual=50255
+PASS B_T07 wrong credit/forfeit expected=50261 actual=50261
+PASS B_T08 cancel after departure expected=50260 actual=50260

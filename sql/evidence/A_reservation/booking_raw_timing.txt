@@ -1,0 +1,89 @@
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 14
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PB-1-47EEDFDA-7D18-4'.
+The statement has been terminated.
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25905 NB00000023         1300           1 OW                                2026-11-24 12:00:00 +08:00         163.71            .00               163.71
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100051         1300          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76487 CARD                      163.71                    2026-11-24 12:00:00 +08:00 BOOKING        
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 14
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PB-2-3526AD42-0D29-4'.
+The statement has been terminated.
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25906 NB00000024         1301           1 OW                                2026-11-24 12:00:00 +08:00         286.49            .00               286.49
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100052         1300          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100053         1301          1                2074 E          CHD               NULL                          NULL CONFIRMED          122.78            .00                  .00         122.78        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76488 CARD                      286.49                    2026-11-24 12:00:00 +08:00 BOOKING        
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 14
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PB-3-9F0A637F-F654-4'.
+The statement has been terminated.
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25907 NB00000025         1302           1 OW                                2026-11-24 12:00:00 +08:00         450.20            .00               450.20
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100054         1300          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100055         1301          1                2074 E          CHD               NULL                          NULL CONFIRMED          122.78            .00                  .00         122.78        NULL                    0                 0               .0
+     100056         1302          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76489 CARD                      450.20                    2026-11-24 12:00:00 +08:00 BOOKING        
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 14
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PB-4-95C972D0-D76A-4'.
+The statement has been terminated.
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25908 NB00000026         1303           1 OW                                2026-11-24 12:00:00 +08:00         613.91            .00               613.91
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100057         1300          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100058         1301          1                2074 E          CHD               NULL                          NULL CONFIRMED          122.78            .00                  .00         122.78        NULL                    0                 0               .0
+     100059         1302          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100060         1303          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76490 CARD                      613.91                    2026-11-24 12:00:00 +08:00 BOOKING        
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 14
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PB-5-540553BE-713E-4'.
+The statement has been terminated.
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25909 NB00000027         1304           1 OW                                2026-11-24 12:00:00 +08:00         736.69            .00               736.69
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100061         1300          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100062         1301          1                2074 E          CHD               NULL                          NULL CONFIRMED          122.78            .00                  .00         122.78        NULL                    0                 0               .0
+     100063         1302          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100064         1303          1                2074 E          ADT               NULL                          NULL CONFIRMED          163.71            .00                  .00         163.71        NULL                    0                 0               .0
+     100065         1304          1                2074 E          CHD               NULL                          NULL CONFIRMED          122.78            .00                  .00         122.78        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76491 CARD                      736.69                    2026-11-24 12:00:00 +08:00 BOOKING        
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 31
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PR-1-31EAEEB2-2234-4'.
+The statement has been terminated.
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 31
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PR-2-A63325ED-63CA-4'.
+The statement has been terminated.
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 31
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PR-3-CF82B958-6D4B-4'.
+The statement has been terminated.
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 31
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PR-4-436021B8-7F85-4'.
+The statement has been terminated.
+Msg 2628, Level 16, State 1, Server df28830dd3d9, Line 31
+String or binary data would be truncated in table 'TSI_DB.dbo.PASSENGER', column 'passport_number'. Truncated value: 'PR-5-2508F47F-A985-4'.
+The statement has been terminated.
+kind                 min_ms      max_ms      avg_ms                                  
+-------------------- ----------- ----------- ----------------------------------------
+booking                        8         318                                70.600000
+raw_insert                     0           5                                 1.000000

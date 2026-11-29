@@ -1,0 +1,180 @@
+scheduled_flight_id active_seats pick_role 
+------------------- ------------ ----------
+               2330          180 BUSY      
+                822           40 TYPICAL   
+=== BEFORE: availability queries ===
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+=== BEFORE: STATISTICS IO for availability (busy) ===
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'TICKET'. Scan count 1, logical reads 981, physical reads 4, page server reads 0, read-ahead reads 488, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 1 ms,  elapsed time = 3 ms.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+=== BEFORE: capacity-shaped aggregate (busy) ===
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+=== BEFORE: write overhead 5000 inserts/rollback ===
+phase      metric                                   min_ms      max_ms      median_ms  
+---------- ---------------------------------------- ----------- ----------- -----------
+BEFORE     avail_busy                                         0           5           4
+BEFORE     avail_typical                                      0           5           4
+BEFORE     capacity_count                                     4           5           5
+BEFORE     write_5k_insert                                  627         627         627
+04_optimization.sql: INCLUDE (occupies_seat) SUCCEEDED — persisted computed column is allowed as INCLUDE.
+04_optimization.sql: created IX_TICKET_flight_class_status_cov INCLUDE (occupies_seat).
+index_name                                                                                                                       used_kb              row_count           
+-------------------------------------------------------------------------------------------------------------------------------- -------------------- --------------------
+IX_TICKET_flight_class_status_cov                                                                                                                2384                78379
+=== AFTER: availability queries ===
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+class_code seat_occ_active
+---------- ---------------
+E                       40
+=== AFTER: STATISTICS IO for availability (busy) ===
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+Table 'TICKET'. Scan count 1, logical reads 4, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+
+ SQL Server Execution Times:
+   CPU time = 1 ms,  elapsed time = 0 ms.
+
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+=== AFTER: capacity-shaped aggregate (busy) ===
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+           
+-----------
+        144
+=== AFTER: write overhead 5000 inserts/rollback ===
+=== TIMING SUMMARY (BEFORE vs AFTER) ===
+phase      metric                                   min_ms      max_ms      median_ms                               
+---------- ---------------------------------------- ----------- ----------- ----------------------------------------
+AFTER      avail_busy                                         0           0                                  .000000
+BEFORE     avail_busy                                         0           5                                 4.000000
+AFTER      avail_typical                                      0           5                                  .000000
+BEFORE     avail_typical                                      0           5                                 4.000000
+AFTER      capacity_count                                     0           0                                  .000000
+BEFORE     capacity_count                                     4           5                                 5.000000
+AFTER      write_5k_insert                                  679         679                               679.000000
+BEFORE     write_5k_insert                                  627         627                               627.000000
+=== AFTER: actual plan XML (availability busy) — save as .sqlplan ===
+class_code seat_occ_active
+---------- ---------------
+B                       32
+E                      144
+F                        4
+Microsoft SQL Server 2005 XML Showplan                                                                                                                                                                                                                          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+<ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan" Version="1.564" Build="16.0.4325.4"><BatchSequence><Batch><Statements><StmtSimple StatementText="SELECT t.class_code, COUNT(*) AS seat_occ_active&#xa;FROM dbo.TICKET AS t&#xa;WHER
+04_optimization.sql: complete. Review STATISTICS IO messages and timing summary above.
+04_optimization.sql: save console output to sql/evidence/A_reservation/04_optimization_output.txt

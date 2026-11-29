@@ -1,0 +1,3 @@
+02_procedure.sql: created dbo.TicketLineType.
+02_procedure.sql: ensured dbo.seq_booking_ref.
+02_procedure.sql: created dbo.usp_CreateBooking.

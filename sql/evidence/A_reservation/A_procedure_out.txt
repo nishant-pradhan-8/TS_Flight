@@ -1,0 +1,146 @@
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25880 NB00000012         1260           1 OW                                2026-11-24 12:00:00 +08:00         135.15            .00               135.15
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+      99998        45210          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76474 CARD                      135.15                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P01 one-way adult expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25881 NB00000013         1261           1 RT                                2026-11-24 12:00:00 +08:00         270.30            .00               270.30
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+      99999        45211          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100000        45211          2                2023 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76475 CARD                      270.30                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P02 round trip expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25882 NB00000014         1262           1 MC                                2026-11-24 12:00:00 +08:00         743.23            .00               743.23
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100001        45212          1                2020 B          ADT               NULL                          NULL CONFIRMED          256.79            .00                  .00         256.79        NULL                    0                 0               .0
+     100002        45212          2                2023 B          ADT               NULL                          NULL CONFIRMED          256.79            .00                  .00         256.79        NULL                    0                 0               .0
+     100003        45212          3                2026 B          ADT               NULL                          NULL CONFIRMED          229.65            .00                  .00         229.65        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76476 CASH                      743.23                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P03 3-segment multi-city expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25883 NB00000015         1263           1 OW                                2026-11-24 12:00:00 +08:00         910.66            .00               910.66
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100004        45213          1                2046 E          ADT               NULL                          NULL CONFIRMED          252.96            .00                  .00         252.96        NULL                    0                 0               .0
+     100005        45214          1                2046 E          ADT               NULL                          NULL CONFIRMED          252.96            .00                  .00         252.96        NULL                    0                 0               .0
+     100006        45215          1                2046 E          CHD               NULL                          NULL CONFIRMED          189.72            .00                  .00         189.72        NULL                    0                 0               .0
+     100008        45216          1                2046 E          INF               LAP                         100004 CONFIRMED           25.30            .00                  .00          25.30        NULL                    0                 0               .0
+     100007        45217          1                2046 E          INF               SEAT                          NULL CONFIRMED          189.72            .00                  .00         189.72        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76477 CARD                      910.66                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P04 family LAP+SEAT expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25884 NB00000016         1264           1 OW                                2026-11-24 12:00:00 +08:00         186.36            .00               186.36
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100009        45218          1                2020 E          CHD               NULL                          NULL CONFIRMED          101.36          85.00                  .00         186.36        NULL                    0                 1               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76478 CARD                      186.36                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P05 8yo mandatory UM expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25885 NB00000017         1265           3 OW                                2026-11-24 12:00:00 +08:00         282.23            .00               282.23
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100010        45219          1                2024 E          ADT               NULL                          NULL CONFIRMED          207.23          75.00                  .00         282.23        NULL                    0                 1               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76479 CARD                      282.23                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P06 15yo optional UM expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25886 NB00000018         1266           1 OW                                2026-11-24 12:00:00 +08:00         135.15            .00               135.15
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100011        45220          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    1                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76480 CARD                      135.15                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P07 wheelchair expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25887 NB00000019         1267           1 OW                                2026-11-24 12:00:00 +08:00         135.15            .00               135.15
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100012        45221          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15           1                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76481 CARD                      135.15                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P08 meal expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25888 NB00000020         1268           1 OW                                2026-11-24 12:00:00 +08:00         195.15            .00               195.15
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100013        45222          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                60.00         195.15        NULL                    0                 0              5.0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76482 CARD                      195.15                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P09 extra baggage expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25889 NB00000021         1269           1 OW                                2026-11-24 12:00:00 +08:00        1351.50            .00              1351.50
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100014        45223          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100015        45224          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100016        45225          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100017        45226          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100018        45227          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100019        45228          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100020        45229          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100021        45230          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100022        45231          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+     100023        45232          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76483 CARD                     1351.50                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P10 exactly at cap expected=success actual=success
+booking_id  booking_ref customer_id airline_id  trip_type_code booking_datetime                              total_amount   credit_applied other_payment_amount
+----------- ----------- ----------- ----------- -------------- --------------------------------------------- -------------- -------------- --------------------
+      25892 NB00000022         1270           1 OW                                2026-11-24 12:00:00 +08:00         135.15         130.00                 5.15
+ticket_id   passenger_id segment_no scheduled_flight_id class_code age_category_code infant_seating lap_adult_ticket_id status_code  fare_paid    um_fee_charged extra_baggage_charge line_total     meal_id     wheelchair_requested um_service_booked extra_baggage_kg
+----------- ------------ ---------- ------------------- ---------- ----------------- -------------- ------------------- ------------ ------------ -------------- -------------------- -------------- ----------- -------------------- ----------------- ----------------
+     100026        45235          1                2020 E          ADT               NULL                          NULL CONFIRMED          135.15            .00                  .00         135.15        NULL                    0                 0               .0
+payment_id  payment_method_code amount       payment_datetime                              payment_purpose
+----------- ------------------- ------------ --------------------------------------------- ---------------
+      76484 CREDIT_ACCOUNT            130.00                    2026-11-24 12:00:00 +08:00 BOOKING        
+      76485 CARD                        5.15                    2026-11-24 12:00:00 +08:00 BOOKING        
+PASS A_P11 credit FIFO expected=early50_then_late actual=early50.00_late80.00
+PASS A_N01 airline mismatch expected=50106 actual=50106
+PASS A_N02 cap+1 expected=50111 actual=50111
+PASS A_N03 sold-out expected=50120 actual=50120
+PASS A_N04 8yo alone without UM expected=50116 actual=50116
+PASS A_N05 8yo on airline without UM expected=50116 actual=50116
+PASS A_N06 5yo alone expected=50116 actual=50116
+PASS A_N07 lap without adult expected=50114 actual=50114
+PASS A_N08 two lap infants expected=50115 actual=50115
+PASS A_N09 wheelchair not offered expected=50117 actual=50117
+PASS A_N10 meal not offered expected=50118 actual=50118
+PASS A_N11 child meal for 12yo expected=50118 actual=50118
+PASS A_N12 meal for infant expected=50118 actual=50118
+PASS A_N13 RT not reversing expected=50108 actual=50108
+PASS A_N14 MC out of order expected=50108 actual=50108
+PASS A_N15 flight in the past expected=50107 actual=50107
+PASS A_N16 gap-rule overlap expected=50121 actual=50121
+PASS A_N17 expired/other credit expected=50123 actual=50123
+PASS A_N18 UM on adult expected=50116 actual=50116
+--- A_procedure summary pass=29 fail=0 ---

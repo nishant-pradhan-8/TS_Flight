@@ -1,0 +1,27 @@
+Changed database context to 'TSI_DB'.
+=== (a) ROW COUNTS (28 tables) ===
+=== (b) ORPHAN CHECKS ===
+=== (c) BUSINESS RULES R1–R18 ===
+Warning: Null value is eliminated by an aggregate or other SET operation.
+Warning: Null value is eliminated by an aggregate or other SET operation.
+=== (d) COVERAGE CHECKS ===
+=== (e) NEGATIVE DDL TESTS (always rolled back) ===
+PASS The INSERT statement conflicted with the CHECK constraint "CK_AIRLINE_infant_lap_fare_pct". The conflict occurred in database "TSI_DB", table "dbo.AIRLINE", column 'infant_lap_fare_pct'.
+PASS The INSERT statement conflicted with the CHECK constraint "CK_SCHEDULED_FLIGHT_arrival_after_departure". The conflict occurred in database "TSI_DB", table "dbo.SCHEDULED_FLIGHT".
+PASS The INSERT statement conflicted with the CHECK constraint "CK_FLIGHT_origin_ne_destination". The conflict occurred in database "TSI_DB", table "dbo.FLIGHT".
+PASS The INSERT statement conflicted with the CHECK constraint "CK_TICKET_lap_adult_iff_lap". The conflict occurred in database "TSI_DB", table "dbo.TICKET".
+PASS TICKET_LAP_ADULT_LINK: lap infant must link to an adult ticket on same booking and segment
+PASS The UPDATE statement conflicted with the CHECK constraint "CK_TICKET_um_fee_when_booked". The conflict occurred in database "TSI_DB", table "dbo.TICKET".
+PASS The INSERT statement conflicted with the CHECK constraint "CK_PAYMENT_amount". The conflict occurred in database "TSI_DB", table "dbo.PAYMENT", column 'amount'.
+PASS Violation of UNIQUE KEY constraint 'UQ_CUSTOMER_email'. Cannot insert duplicate key in object 'dbo.CUSTOMER'. The duplicate key value is (customer001@tsi-test.example).
+PASS The INSERT statement conflicted with the CHECK constraint "CK_CANCELLATION_xor_credit_forfeit". The conflict occurred in database "TSI_DB", table "dbo.CANCELLATION".
+PASS The INSERT statement conflicted with the FOREIGN KEY constraint "FK_BOOKING_CUSTOMER". The conflict occurred in database "TSI_DB", table "dbo.CUSTOMER", column 'customer_id'.
+=== (f) DISTRIBUTION CHECKS ===
+Warning: Null value is eliminated by an aggregate or other SET operation.
+=== (g) DISTRIBUTION TABLES ===
+-- Trip type mix
+-- Passengers per booking
+-- Age category by year
+-- Ticket status mix
+-- Credit situations (as-of 2026-11-24)
+08_verification.sql complete.

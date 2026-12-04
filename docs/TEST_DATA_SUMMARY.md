@@ -19,11 +19,12 @@ Measured on SQL Server 2022 Docker after full drop + `01–08` rebuild (as-of 20
 | SCHEDULED_FLIGHT_FARE | 7,049 |
 | CUSTOMER / PASSENGER | 200 / **25,009** |
 | BOOKING / TICKET | **24,509** / **78,379** |
-| PAYMENT | ~26k |
-| CANCELLATION / RESCHEDULE_LOG | 4,297 / 1,775 |
-| CREDIT_ENTRY / CREDIT_USAGE | 3,435 / 142 |
+| PAYMENT | 26,341 |
+| CANCELLATION / RESCHEDULE_LOG | 4,297 / 1,776 |
+| CREDIT_ENTRY / CREDIT_USAGE | 3,435 / 143 |
+| CREDIT_ACCOUNT / FLIGHT_MEAL | 199 / 450 |
 
-Exact counts: run section (a) of `08_verification.sql`.
+Exact counts: section (a) of `sql/08_verification_output.txt` (re-run 2026-12-04; all checks PASS).
 
 ## Date ranges
 
@@ -49,6 +50,7 @@ Exact counts: run section (a) of `08_verification.sql`.
 3. **Schedule (06):** weekday + airline interval pattern; fares from derived duration (A6).
 4. **Scenarios (07a):** hand-written SC-* bookings (unchanged).
 5. **Bulk (07b):** set-based plans with trip-type / pax / age mix, R19 passenger assignment, family all-4 flights, cancellations, credit usage (R17 FIFO), reschedules, Phase 11 age rebalance, Phase 12 credit integrity.
-6. **Verify (08):** orphan/R1–R19, coverage, rolled-back negative DDL, distribution FAIL checks, printed distribution tables.
+6. **Meal requests (07c):** patch ticket meal choices so coverage still has ≥1 unused meal (`COV_unused_meal` = 2 after patch).
+7. **Verify (08):** orphan/R1–R19, coverage, rolled-back negative DDL, distribution FAIL checks, printed distribution tables.
 
 Bulk script runtime on tested Docker host: roughly **6–7 minutes**.

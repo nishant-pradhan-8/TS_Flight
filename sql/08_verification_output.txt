@@ -31,149 +31,152 @@ TICKET                        78379
 TRAVEL_CLASS                      3
 TRIP_TYPE                         3
 === (b) ORPHAN CHECKS ===
-result check_name                 bad_rows   
------- -------------------------- -----------
-PASS   R_orphan_booking_no_ticket           0
-                                            
----- --------------------------- -----------
-PASS R_orphan_booking_no_payment           0
-                                           
----- -------------------------- -----------
-PASS R_orphan_ticket_no_booking           0
+result check_name                 detail                             
+------ -------------------------- -----------------------------------
+PASS   R_orphan_booking_no_ticket expected = 0, actual = 0           
+                                                                    
+---- --------------------------- -----------------------------------
+PASS R_orphan_booking_no_payment expected = 0, actual = 0           
+                                                                   
+---- -------------------------- -----------------------------------
+PASS R_orphan_ticket_no_booking expected = 0, actual = 0           
 === (c) BUSINESS RULES R1–R18 ===
-                                                  
----- --------------------------------- -----------
-PASS R1_booking_airline_matches_flight           0
-                                
----- --------------- -----------
-PASS R2_over_max_pax           0
-                                      
----- --------------------- -----------
-PASS R3_OW_not_one_segment           0
-                                       
----- ---------------------- -----------
-PASS R3_RT_not_two_segments           0
-                                      
----- --------------------- -----------
-PASS R3_MC_lt_two_segments           0
-                                      
----- --------------------- -----------
-PASS R4_wrong_age_category           0
-                                   
----- ------------------ -----------
-PASS R5_wrong_fare_paid           0
-                                      
----- --------------------- -----------
-PASS R5_wrong_fare_paid_v2           0
-                                               
----- ------------------------------ -----------
-PASS R5_wrong_fare_paid_rescheduled           0
-                                                
----- ------------------------------- -----------
-PASS R5_reschedule_orig_sf_ambiguous           0
-                                       
----- ---------------------- -----------
-PASS R6_lap_infant_bad_link           0
-                                 
----- ---------------- -----------
-PASS R7_over_capacity           0
-                                              
----- ----------------------------- -----------
-PASS R7_has_sold_out_expected_ge_1          25
-                                    
----- ------------------- -----------
-PASS R8_um_without_offer           0
-                                     
----- -------------------- -----------
-PASS R8_child_alone_no_um           0
-                                          
----- ------------------------- -----------
-PASS R9_wheelchair_not_offered           0
-                                       
----- ---------------------- -----------
-PASS R10_meal_not_on_flight           0
-                                         
----- ------------------------ -----------
-PASS R10_child_meal_wrong_age           0
-                                            
----- --------------------------- -----------
-PASS R11_baggage_charge_mismatch           0
-                                            
----- --------------------------- -----------
-PASS R12_payment_ne_ticket_total           0
-                                            
----- --------------------------- -----------
-PASS R13_booking_after_departure           0
-                                          
----- ------------------------- -----------
-PASS R14_cancelled_without_row           0
-                                            
----- --------------------------- -----------
-PASS R14_rescheduled_without_log           0
-                                                 
----- -------------------------------- -----------
-PASS R14_confirmed_with_cancel_or_log           0
-                                       
----- ---------------------- -----------
-PASS R15_24h_credit_forfeit           0
-                                               
----- ------------------------------ -----------
-PASS R16_reschedule_route_or_window           0
-                                    
----- ------------------- -----------
-PASS R17_credit_overdraw           0
-                                        
----- ----------------------- -----------
-PASS R17_credit_after_expiry           0
-                                                          
----- ----------------------------------------- -----------
-PASS R17_credit_situations_coverage_expected_4           4
-                                           
----- -------------------------- -----------
-PASS R18_cancel_after_departure           0
-                                               
----- ------------------------------ -----------
-PASS R18_reschedule_after_departure           0
-                                               
----- ------------------------------ -----------
-PASS R19_overlapping_active_flights           0
-                                           
----- -------------------------- -----------
-PASS R19_tight_connection_lt_2h           0
-=== (d) COVERAGE CHECKS ===
-                                      
----- --------------------- -----------
-PASS COV_all_airlines_2025           5
-                                  
----- ----------------- -----------
-PASS COV_all_ages_2025           4
-                                          
----- ------------------------- -----------
-PASS COV_um_multi_airline_2025           3
+                                                                          
+---- --------------------------------- -----------------------------------
+PASS R1_booking_airline_matches_flight expected = 0, actual = 0           
                                                         
----- --------------------------------------- -----------
-PASS COV_multicity_shared_date_expected_ge_1         395
-                                 
----- ---------------- -----------
-PASS COV_nonveg_meals           7
-                                
----- --------------- -----------
-PASS COV_unused_meal          10
-                                         
----- ------------------------ -----------
-PASS COV_country_multi_flight           9
-                                        
----- ----------------------- -----------
-PASS COV_route_multi_airline          20
-                                        
----- ----------------------- -----------
-PASS COV_city_diff_durations          10
+---- --------------- -----------------------------------
+PASS R2_over_max_pax expected = 0, actual = 0           
+                                                              
+---- --------------------- -----------------------------------
+PASS R3_OW_not_one_segment expected = 0, actual = 0           
+                                                               
+---- ---------------------- -----------------------------------
+PASS R3_RT_not_two_segments expected = 0, actual = 0           
+                                                              
+---- --------------------- -----------------------------------
+PASS R3_MC_lt_two_segments expected = 0, actual = 0           
+                                                              
+---- --------------------- -----------------------------------
+PASS R4_wrong_age_category expected = 0, actual = 0           
+                                                           
+---- ------------------ -----------------------------------
+PASS R5_wrong_fare_paid expected = 0, actual = 0           
+                                                              
+---- --------------------- -----------------------------------
+PASS R5_wrong_fare_paid_v2 expected = 0, actual = 0           
+                                                                       
+---- ------------------------------ -----------------------------------
+PASS R5_wrong_fare_paid_rescheduled expected = 0, actual = 0           
+                                                                        
+---- ------------------------------- -----------------------------------
+PASS R5_reschedule_orig_sf_ambiguous expected = 0, actual = 0           
+                                                               
+---- ---------------------- -----------------------------------
+PASS R6_lap_infant_bad_link expected = 0, actual = 0           
+                                                         
+---- ---------------- -----------------------------------
+PASS R7_over_capacity expected = 0, actual = 0           
+                                                         
+---- --------------- ------------------------------------
+PASS R7_has_sold_out expected >= 1, actual = 25          
+                                                            
+---- ------------------- -----------------------------------
+PASS R8_um_without_offer expected = 0, actual = 0           
+                                                             
+---- -------------------- -----------------------------------
+PASS R8_child_alone_no_um expected = 0, actual = 0           
+                                                                  
+---- ------------------------- -----------------------------------
+PASS R9_wheelchair_not_offered expected = 0, actual = 0           
+                                                               
+---- ---------------------- -----------------------------------
+PASS R10_meal_not_on_flight expected = 0, actual = 0           
+                                                                 
+---- ------------------------ -----------------------------------
+PASS R10_child_meal_wrong_age expected = 0, actual = 0           
+                                                                    
+---- --------------------------- -----------------------------------
+PASS R11_baggage_charge_mismatch expected = 0, actual = 0           
+                                                                    
+---- --------------------------- -----------------------------------
+PASS R12_payment_ne_ticket_total expected = 0, actual = 0           
+                                                                    
+---- --------------------------- -----------------------------------
+PASS R13_booking_after_departure expected = 0, actual = 0           
+                                                                  
+---- ------------------------- -----------------------------------
+PASS R14_cancelled_without_row expected = 0, actual = 0           
+                                                                    
+---- --------------------------- -----------------------------------
+PASS R14_rescheduled_without_log expected = 0, actual = 0           
+                                                                         
+---- -------------------------------- -----------------------------------
+PASS R14_confirmed_with_cancel_or_log expected = 0, actual = 0           
+                                                               
+---- ---------------------- -----------------------------------
+PASS R15_24h_credit_forfeit expected = 0, actual = 0           
+                                                                       
+---- ------------------------------ -----------------------------------
+PASS R16_reschedule_route_or_window expected = 0, actual = 0           
+                                                            
+---- ------------------- -----------------------------------
+PASS R17_credit_overdraw expected = 0, actual = 0           
+                                                                
+---- ----------------------- -----------------------------------
+PASS R17_credit_after_expiry expected = 0, actual = 0           
+                                                                
+---- ----------------------- -----------------------------------
+PASS R17_credit_before_issue expected = 0, actual = 0           
+                                                                       
+---- ------------------------------ -----------------------------------
+PASS R17_credit_situations_coverage expected = 4, actual = 4           
+                                                                   
+---- -------------------------- -----------------------------------
+PASS R18_cancel_after_departure expected = 0, actual = 0           
+                                                                       
+---- ------------------------------ -----------------------------------
+PASS R18_reschedule_after_departure expected = 0, actual = 0           
+                                                                       
+---- ------------------------------ -----------------------------------
+PASS R19_overlapping_active_flights expected = 0, actual = 0           
+                                                                   
+---- -------------------------- -----------------------------------
+PASS R19_tight_connection_lt_2h expected = 0, actual = 0           
+=== (d) COVERAGE CHECKS ===
+                                                              
+---- --------------------- -----------------------------------
+PASS COV_all_airlines_2025 expected = 5, actual = 5           
+                                                          
+---- ----------------- -----------------------------------
+PASS COV_all_ages_2025 expected = 4, actual = 4           
+                                                                  
+---- ------------------------- -----------------------------------
+PASS COV_um_multi_airline_2025 expected > 1, actual = 3           
+                                                                   
+---- ------------------------- ------------------------------------
+PASS COV_multicity_shared_date expected >= 1, actual = 395         
+                                                          
+---- ---------------- ------------------------------------
+PASS COV_nonveg_meals expected >= 2, actual = 7           
+                                                         
+---- --------------- ------------------------------------
+PASS COV_unused_meal expected >= 1, actual = 2           
+                                                                  
+---- ------------------------ ------------------------------------
+PASS COV_country_multi_flight expected >= 1, actual = 9           
+                                                                 
+---- ----------------------- ------------------------------------
+PASS COV_route_multi_airline expected >= 1, actual = 20          
+                                                                 
+---- ----------------------- ------------------------------------
+PASS COV_city_diff_durations expected >= 1, actual = 10          
 === (e) NEGATIVE DDL TESTS (always rolled back) ===
 PASS The INSERT statement conflicted with the CHECK constraint "CK_AIRLINE_infant_lap_fare_pct". The conflict occurred in database "TSI_DB", table "dbo.AIRLINE", column 'infant_lap_fare_pct'.
 PASS The INSERT statement conflicted with the CHECK constraint "CK_SCHEDULED_FLIGHT_arrival_after_departure". The conflict occurred in database "TSI_DB", table "dbo.SCHEDULED_FLIGHT".
 PASS The INSERT statement conflicted with the CHECK constraint "CK_FLIGHT_origin_ne_destination". The conflict occurred in database "TSI_DB", table "dbo.FLIGHT".
 PASS The INSERT statement conflicted with the CHECK constraint "CK_TICKET_lap_adult_iff_lap". The conflict occurred in database "TSI_DB", table "dbo.TICKET".
-PASS Cannot insert duplicate key row in object 'dbo.TICKET' with unique index 'UQ_TICKET_lap_adult_ticket_id'. The duplicate key value is (1).
+PASS TICKET_LAP_ADULT_LINK: lap infant must link to an adult ticket on same booking and segment
 PASS The UPDATE statement conflicted with the CHECK constraint "CK_TICKET_um_fee_when_booked". The conflict occurred in database "TSI_DB", table "dbo.TICKET".
 PASS The INSERT statement conflicted with the CHECK constraint "CK_PAYMENT_amount". The conflict occurred in database "TSI_DB", table "dbo.PAYMENT", column 'amount'.
 PASS Violation of UNIQUE KEY constraint 'UQ_CUSTOMER_email'. Cannot insert duplicate key in object 'dbo.CUSTOMER'. The duplicate key value is (customer001@tsi-test.example).
@@ -192,15 +195,15 @@ PASS DIST_2025_age_mix ADT=37833 SNR=3874 CHD=5600 INF=1234 n=48541
                                                                              
 ---- ------------------------------ -----------------------------------------
 PASS DIST_2025_all_ages_every_month months=12 min_cats=4                     
-                                                   
----- ---------------------------------- -----------
-PASS DIST_2025_flights_all4_ages_ge_300         510
+                                                                       
+---- --------------------------- --------------------------------------
+PASS DIST_2025_flights_all4_ages expected >= 300, actual = 510         
                                                                           
 ---- ------------------------- -------------------------------------------
 PASS DIST_credit_usage_targets used=142 valid_unused=1460                 
-                                           
----- -------------------------- -----------
-PASS DIST_ticket_count_60k_100k       78379
+                                                                            
+---- -------------------------- --------------------------------------------
+PASS DIST_ticket_count_60k_100k expected 60000-100000, actual = 78379       
 === (g) DISTRIBUTION TABLES ===
 -- Trip type mix
 trip_type_code bookings    tickets    

@@ -48,21 +48,20 @@ IF EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'tsi_analyst')
     DROP LOGIN tsi_analyst;
 GO
 
-/*------------------------------------------------------------------------------
+/*
   CREATE LOGINS
-  Password is a PLACEHOLDER only — replace before any real deployment.
-  Form includes upper/lower/digit/symbol so CHECK_POLICY = ON succeeds in lab.
-------------------------------------------------------------------------------*/
+  Password is a PLACEHOLDER only
+*/
 CREATE LOGIN tsi_reservation_agent
-    WITH PASSWORD = N'<<SET_STRONG_PASSWORD_1a!>>',
+    WITH PASSWORD = N'<<STRONG_PASSWORD_1a!>>',
          CHECK_POLICY = ON,
          CHECK_EXPIRATION = OFF;
 CREATE LOGIN tsi_ops_manager
-    WITH PASSWORD = N'<<SET_STRONG_PASSWORD_1a!>>',
+    WITH PASSWORD = N'<<STRONG_PASSWORD_1a!>>',
          CHECK_POLICY = ON,
          CHECK_EXPIRATION = OFF;
 CREATE LOGIN tsi_analyst
-    WITH PASSWORD = N'<<SET_STRONG_PASSWORD_1a!>>',
+    WITH PASSWORD = N'<<STRONG_PASSWORD_1a!>>',
          CHECK_POLICY = ON,
          CHECK_EXPIRATION = OFF;
 GO

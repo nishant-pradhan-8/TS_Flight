@@ -13,7 +13,7 @@ SET ANSI_NULLS ON;
 GO
 
 /*------------------------------------------------------------------------------
-  DROP — reverse dependency order (section 12.2)
+  DROP — reverse dependency order
 ------------------------------------------------------------------------------*/
 IF OBJECT_ID(N'dbo.CREDIT_USAGE', N'U') IS NOT NULL DROP TABLE dbo.CREDIT_USAGE;
 IF OBJECT_ID(N'dbo.CREDIT_ENTRY', N'U') IS NOT NULL DROP TABLE dbo.CREDIT_ENTRY;

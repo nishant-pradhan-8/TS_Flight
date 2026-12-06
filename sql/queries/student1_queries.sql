@@ -69,33 +69,7 @@ SELECT
              AND GROUPING(sf.aircraft_code) = 1 THEN N'Total'
         ELSE acc.class_code
     END AS class_code,
-    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(12, 2)) sf.scheduled_flight_id,
-                                                       sf.flight_id,
-                                                       sf.aircraft_code,
-                                                       sf.departure_dt,
-                                                       sf.arrival_dt,
-                                                       f.flight_id,
-                                                       f.airline_id,
-                                                       f.flight_number,
-                                                       f.origin_airport_code,
-                                                       f.destination_airport_code,
-                                                       al.airline_id,
-                                                       al.airline_code,
-                                                       al.airline_name,
-                                                       al.max_pax_per_booking,
-                                                       al.child_fare_pct,
-                                                       al.senior_fare_pct,
-                                                       al.infant_lap_fare_pct,
-                                                       al.offers_um_service,
-                                                       al.um_fee,
-                                                       al.offers_wheelchair,
-                                                       al.extra_baggage_price_per_kg,
-                                                       acc.aircraft_code,
-                                                       acc.class_code,
-                                                       acc.seat_capacity,
-                                                       sff.scheduled_flight_id,
-                                                       sff.class_code,
-                                                       sff.base_adult_fare sff.base_adult_fare)
+    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(12, 2)) * sff.base_adult_fare)
          AS DECIMAL(14, 2)) AS expected_revenue,
     GROUPING_ID(sf.aircraft_code, f.flight_number, sf.departure_dt, acc.class_code)
         AS grouping_id
@@ -172,6 +146,7 @@ WHERE al.airline_code = @airline_code
 GO
 
 
+
 /*==============================================================================
   Q1.2 — Passenger numbers with reservation status description
   Requirement: Show all passenger numbers with their corresponding descriptions
@@ -232,9 +207,8 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q1.2 cross-check (COUNT of distinct passenger/status keys)
-------------------------------------------------------------------------------*/
+/* Q1.2 cross-check (COUNT of distinct passenger/status keys) */
+
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 
 SELECT COUNT(*) AS cross_check_row_count
@@ -288,7 +262,6 @@ DECLARE @date_to DATE = '2025-12-31';
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
-/* Winner (ties retained) */
 SELECT TOP (1) WITH TIES
     al.airline_code,
     al.airline_name,
@@ -445,6 +418,7 @@ grid AS (
         ON rc.travel_month = m.travel_month
        AND rc.age_category_code = ac.age_category_code
 )
+
 SELECT
     CASE
         WHEN GROUPING(g.travel_month) = 1 THEN N'All months'
@@ -656,6 +630,10 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
+
+
+
+
 /*------------------------------------------------------------------------------
   Q1.5 cross-check
   1) Independent expected / realised / capacity / seats totals for 2025.
@@ -664,22 +642,7 @@ GO
      the independent aggregates.
 ------------------------------------------------------------------------------*/
 SELECT
-    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(14, 2)) sf.scheduled_flight_id,
-                                                       sf.flight_id,
-                                                       sf.aircraft_code,
-                                                       sf.departure_dt,
-                                                       sf.arrival_dt,
-                                                       f.flight_id,
-                                                       f.airline_id,
-                                                       f.flight_number,
-                                                       f.origin_airport_code,
-                                                       f.destination_airport_code,
-                                                       acc.aircraft_code,
-                                                       acc.class_code,
-                                                       acc.seat_capacity,
-                                                       sff.scheduled_flight_id,
-                                                       sff.class_code,
-                                                       sff.base_adult_fare sff.base_adult_fare)
+    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(14, 2)) * sff.base_adult_fare)
          AS DECIMAL(16, 2)) AS expected_revenue_2025_check,
     SUM(CAST(acc.seat_capacity AS INT)) AS total_seat_capacity_2025_check
 FROM dbo.SCHEDULED_FLIGHT AS sf

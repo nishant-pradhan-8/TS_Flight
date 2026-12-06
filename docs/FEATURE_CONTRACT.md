@@ -4,7 +4,7 @@ Applies to the TSI_DB database (SQL Server 2022, already built and loaded; basel
 
 ## 1. Ground rules
 - Add ONLY the objects listed in your member prompt. Do not alter other tables, other members' objects, or any data. Do not remove or change existing baseline indexes or constraints.
-- Feature scripts contain NO `USE` and NO `CREATE DATABASE`; the runner selects the database (sqlcmd -d). All scripts are re-runnable (CREATE OR ALTER for procs/triggers/views; DROP IF EXISTS then CREATE for types, indexes, constraints).
+- Feature scripts contain `USE TSI_DB; GO` right after the header comment (so they run in the right database from SSMS no matter which database is selected) and NO `CREATE DATABASE`. All scripts are re-runnable (CREATE OR ALTER for procs/triggers/views; DROP IF EXISTS then CREATE for types, indexes, constraints).
 - Every script starts with SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON. Sessions that run DML on tables with indexed views or computed-column indexes need ARITHABORT ON, ANSI_WARNINGS ON, ANSI_PADDING ON, CONCAT_NULL_YIELDS_NULL ON, NUMERIC_ROUNDABORT OFF (sqlcmd needs -I).
 - Folders: /sql/features/<A_reservation|B_cancellation_credit|C_rescheduling>/ with 01_constraint.sql, 02_procedure.sql, 03_trigger.sql, 04_optimization.sql; tests in /sql/tests/<member>_*.sql; evidence (plans, outputs) in /sql/evidence/<member>/.
 - Test data is never committed: all tests run inside transactions that are ROLLED BACK. The only permanent changes are the objects you create.

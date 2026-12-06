@@ -4,6 +4,8 @@
   Raw INSERT/UPDATE tests for dbo.trg_TICKET_guard (bypass procedure).
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

@@ -5,6 +5,8 @@
   Creates test data directly. As-of: 2026-11-24 +08:00.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

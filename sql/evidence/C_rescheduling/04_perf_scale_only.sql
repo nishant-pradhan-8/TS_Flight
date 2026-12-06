@@ -2,6 +2,8 @@
   SYNTHETIC scale test for Member C NCCI (schema perf, ~1M rows).
   Run separately if needed; also embedded in 04_optimization.sql.
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

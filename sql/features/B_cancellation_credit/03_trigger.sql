@@ -41,6 +41,8 @@
   Tests: sql/tests/B_trigger.sql
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

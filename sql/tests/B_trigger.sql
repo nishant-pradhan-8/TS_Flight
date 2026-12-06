@@ -4,6 +4,8 @@
   Raw INSERT tests for trg_CREDIT_USAGE_validate and trg_CANCELLATION_validate.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

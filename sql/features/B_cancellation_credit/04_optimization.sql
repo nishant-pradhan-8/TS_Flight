@@ -32,6 +32,8 @@
     5. At ~143 usage rows, gains need a synthetic perf scale test to show clearly.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

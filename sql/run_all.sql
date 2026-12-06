@@ -1,20 +1,30 @@
 /*
 ================================================================================
   TSI_DB — run_all.sql
-  Requires SQLCMD mode (:r includes).
-  Example:
-    docker exec -i tsi-mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '...' -C -i /scripts/run_all.sql
-  Or from host with sqlcmd pointing at files on a mounted volume.
+  Builds the base database (scripts 01 -> 08) in one go.
+
+  HOW TO RUN IN SSMS (Windows)
+    1. Query menu -> SQLCMD Mode (must be ON, otherwise :setvar / :r fail).
+    2. Edit the ScriptRoot line below to the full path of this project's "sql"
+       folder, with NO trailing backslash and NO spaces anywhere in the path
+       (e.g. C:\TSI_FlightReservation\sql, not C:\My Files\...).
+    3. Execute the whole file (nothing highlighted). Takes roughly 6-7 minutes
+       (07b_bulk_bookings.sql is the slow step).
+
+  Feature objects (constraints, procedures, triggers, optimizations) are NOT
+  part of this base build. Deploy them afterwards in the order given in
+  docs/README.md.
 ================================================================================
 */
-/* Requires: sqlcmd with -I (QUOTED_IDENTIFIER ON) and SQLCMD mode for :r */
-:r /scripts/01_create_database.sql
-:r /scripts/02_tables.sql
-:r /scripts/03_indexes.sql
-:r /scripts/04_reference_data.sql
-:r /scripts/05_master_data.sql
-:r /scripts/06_scheduled_flights_and_fares.sql
-:r /scripts/07a_scenarios.sql
-:r /scripts/07b_bulk_bookings.sql
-:r /scripts/07c_meal_requests.sql
-:r /scripts/08_verification.sql
+:setvar ScriptRoot "C:\TSI_FlightReservation\sql"
+
+:r $(ScriptRoot)\01_create_database.sql
+:r $(ScriptRoot)\02_tables.sql
+:r $(ScriptRoot)\03_indexes.sql
+:r $(ScriptRoot)\04_reference_data.sql
+:r $(ScriptRoot)\05_master_data.sql
+:r $(ScriptRoot)\06_scheduled_flights_and_fares.sql
+:r $(ScriptRoot)\07a_scenarios.sql
+:r $(ScriptRoot)\07b_bulk_bookings.sql
+:r $(ScriptRoot)\07c_meal_requests.sql
+:r $(ScriptRoot)\08_verification.sql

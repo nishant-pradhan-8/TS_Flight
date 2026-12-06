@@ -9,6 +9,8 @@
   Setup: pick a (scheduled_flight_id, class) with exactly 1 seat remaining.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

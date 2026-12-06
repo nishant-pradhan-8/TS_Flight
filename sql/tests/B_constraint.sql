@@ -4,6 +4,8 @@
   Tests for CK_PASSENGER_passport_format
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

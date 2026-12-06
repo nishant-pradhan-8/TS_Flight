@@ -22,6 +22,8 @@
   Tests: timed inside this script (not unit PASS/FAIL tests)
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

@@ -39,6 +39,25 @@ Travel Safe International (TSI) assignment database: schema, constraints, indexe
 - SQL Server 2016+ (2022 recommended) with `sqlcmd`
 - **QUOTED_IDENTIFIER ON** (required for persisted computed columns / filtered indexes). Use `sqlcmd -I`.
 
+### Windows / SSMS
+
+Requires SQL Server 2022 (Developer or Express) and SQL Server Management Studio. Connect with an account that can create databases and logins (e.g. Windows Authentication as an administrator). SSMS defaults already satisfy the required session options (`QUOTED_IDENTIFIER ON`, `ARITHABORT ON`, etc.), so `sqlcmd -I` is not needed.
+
+**Option 1 — one file (builds the base database)**
+
+1. Open `sql\run_all.sql`.
+2. Turn on **Query -> SQLCMD Mode**.
+3. Edit the `:setvar ScriptRoot` line to the full path of the project's `sql` folder (no trailing backslash, no spaces in the path, e.g. `C:\TSI_FlightReservation\sql`). If the project sits in a folder with spaces, copy it somewhere like `C:\` first or use Option 2.
+4. Execute the whole file (nothing highlighted). Takes roughly 6-7 minutes.
+
+**Option 2 — one file at a time.** Open each file and execute the whole file with nothing highlighted. Every script selects `TSI_DB` itself, so it does not matter which database is selected in the toolbar.
+
+**Order**
+
+1. Base build: `01_create_database`, `02_tables`, `03_indexes`, `04_reference_data`, `05_master_data`, `06_scheduled_flights_and_fares`, `07a_scenarios`, `07b_bulk_bookings`, `07c_meal_requests`, `08_verification`.
+2. Features, in this order: `features\A_reservation`, then `features\B_cancellation_credit`, then `features\C_rescheduling`; inside each folder run `01_constraint`, `02_procedure`, `03_trigger`, `04_optimization`.
+3. Tests (`tests\*_constraint`, `*_procedure`, `*_trigger`) and `security\01` to `04`. `PRINT` output appears in the **Messages** tab. `tests\A_run_all.sql` also needs SQLCMD Mode and its own `ScriptRoot` edit. The `*_concurrency.sql` tests need two query windows.
+
 ### Docker (how this project was tested)
 
 ```bash

@@ -16,6 +16,8 @@
     4. Verify:    set @mode='verify' — expect CREDIT_ACCOUNT count = 1
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

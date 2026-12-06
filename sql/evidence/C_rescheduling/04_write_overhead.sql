@@ -19,6 +19,8 @@
   Phases: BASE → NCCI → ROW (leaves IX_TICKET_reporting_row on dbo).
   dbo row data is not permanently changed (ROLLBACK only).
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

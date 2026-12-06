@@ -40,6 +40,8 @@
   Evidence: sql/evidence/C_rescheduling/
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

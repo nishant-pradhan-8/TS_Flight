@@ -26,6 +26,8 @@
   Tests: sql/tests/A_constraint.sql (A_C01, A_C02)
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

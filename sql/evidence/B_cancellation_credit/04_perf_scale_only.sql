@@ -1,6 +1,8 @@
 /*
   Synthetic scale test only (schema perf). dbo indexed view already deployed.
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

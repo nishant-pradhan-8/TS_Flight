@@ -4,6 +4,8 @@
   Tests for UQ_TICKET_passenger_flight_active
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

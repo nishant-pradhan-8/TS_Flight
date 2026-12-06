@@ -35,6 +35,8 @@
   Tests: sql/tests/C_constraint.sql (C_C01–C_C04)
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

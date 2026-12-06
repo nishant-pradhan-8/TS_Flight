@@ -35,6 +35,8 @@
   Tests: sql/tests/B_constraint.sql (B_C01..B_C06)
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

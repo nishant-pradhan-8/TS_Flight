@@ -57,6 +57,8 @@
   Tests: sql/tests/A_procedure.sql (positive + negative cases)
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO

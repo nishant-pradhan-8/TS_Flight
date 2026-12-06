@@ -5,6 +5,8 @@
   Creates test data directly (does not depend on Member A procedures).
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

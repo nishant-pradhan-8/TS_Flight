@@ -5,6 +5,8 @@
   Each test: BEGIN TRAN ... ROLLBACK; prints PASS|FAIL with expected error numbers.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

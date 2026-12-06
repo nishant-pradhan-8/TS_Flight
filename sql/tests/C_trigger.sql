@@ -4,6 +4,8 @@
   Raw INSERT tests for dbo.trg_RESCHEDULE_LOG_validate. Each: TRAN ... ROLLBACK.
 ================================================================================
 */
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;

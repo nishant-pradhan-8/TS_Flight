@@ -2,8 +2,19 @@
 ================================================================================
   Member A — A_run_all.sql
   Snapshot checksums → run A_constraint / A_procedure / A_trigger → compare.
+
+  HOW TO RUN IN SSMS (Windows)
+    1. Query menu -> SQLCMD Mode (must be ON).
+    2. Edit the ScriptRoot line below to the full path of this project's "sql"
+       folder, with NO trailing backslash and NO spaces anywhere in the path
+       (e.g. C:\TSI_FlightReservation\sql, not C:\My Files\...).
+    3. Execute the whole file (nothing highlighted).
 ================================================================================
 */
+:setvar ScriptRoot "C:\TSI_FlightReservation\sql"
+
+USE TSI_DB;
+GO
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 SET NOCOUNT ON;
@@ -40,10 +51,10 @@ PRINT N'=== BEFORE snapshot ===';
 SELECT * FROM #snap WHERE phase='BEFORE' ORDER BY tbl;
 GO
 
-:r /scripts/tests/A_constraint.sql
-:r /scripts/tests/A_procedure.sql
-:r /scripts/tests/A_trigger.sql
-:r /scripts/tests/A_concurrency.sql
+:r $(ScriptRoot)\tests\A_constraint.sql
+:r $(ScriptRoot)\tests\A_procedure.sql
+:r $(ScriptRoot)\tests\A_trigger.sql
+:r $(ScriptRoot)\tests\A_concurrency.sql
 GO
 
 INSERT INTO #snap(phase, tbl, cnt, chk)

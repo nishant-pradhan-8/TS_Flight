@@ -136,22 +136,7 @@ BEGIN
     IF @@ROWCOUNT = 0 RETURN;
     SET NOCOUNT ON;
 
-    /b.booking_id,
-     b.booking_ref,
-     b.customer_id,
-     b.airline_id,
-     b.trip_type_code,
-     b.booking_datetime,
-     sf.scheduled_flight_id,
-     sf.flight_id,
-     sf.aircraft_code,
-     sf.departure_dt,
-     sf.arrival_dt,
-     f.flight_id,
-     f.airline_id,
-     f.flight_number,
-     f.origin_airport_code,
-     f.destination_airport_code------------------------------------------------------------------
+    /*------------------------------------------------------------------
       50150 — ticket flight airline must match booking airline
       Skip when neither scheduled_flight_id nor booking_id changed (UPDATE)
     ------------------------------------------------------------------*/

@@ -23,7 +23,6 @@ Travel Safe International (TSI) assignment database: schema, constraints, indexe
   07b_bulk_bookings.sql
   08_verification.sql
   09_data_profile.sql
-  run_all.sql
 /docs
   README.md (this file)
   DATA_DICTIONARY.md
@@ -36,8 +35,8 @@ Travel Safe International (TSI) assignment database: schema, constraints, indexe
 
 ## Prerequisites
 
-- SQL Server 2016+ (2022 recommended) with `sqlcmd`
-- **QUOTED_IDENTIFIER ON** (required for persisted computed columns / filtered indexes). Use `sqlcmd -I`.
+- SQL Server 2016+ (2022 recommended); SSMS on Windows works fine
+- **QUOTED_IDENTIFIER ON** (required for persisted computed columns / filtered indexes). SSMS usually has this on by default.
 
 ### Docker (how this project was tested)
 
@@ -59,13 +58,12 @@ for f in 01_create_database.sql 02_tables.sql 03_indexes.sql 04_reference_data.s
 done
 ```
 
-`run_all.sql` uses SQLCMD `:r` includes — enable SQLCMD mode and adjust paths if scripts are not mounted at `/scripts`.
+## Rebuild from scratch (SSMS)
 
-## Rebuild from scratch
-
-1. Drop `TSI_DB` if present (or let `01` create it).
-2. Run scripts **01 → 08** in order.
-3. Confirm `08_verification.sql` prints **PASS** for orphan, R1–R19, coverage, distribution, and negative DDL tests; review section (g) distribution tables.
+1. Connect to your SQL Server instance in SSMS.
+2. Drop `TSI_DB` if present (or let `01` create it).
+3. Open and execute each script in order: **01 → 08** (one file at a time). Optionally run `07c_meal_requests.sql` after `07b`.
+4. Confirm `08_verification.sql` prints **PASS** for orphan, R1–R19, coverage, distribution, and negative DDL tests; review section (g) distribution tables.
 
 ## What was executed / tested (latest rebuild)
 

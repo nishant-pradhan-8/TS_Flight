@@ -180,7 +180,6 @@ Write read-only checks, each labelled, expected result stated in a comment, and 
   07a_scenarios.sql
   07b_bulk_bookings.sql
   08_verification.sql
-  run_all.sql   (uses SQLCMD :r includes in order; document that SQLCMD mode must be enabled)
 /docs  (files in section 10)
 Do NOT include triggers/procedures/queries/users. Leave nothing as TODO inside the scripts.
 

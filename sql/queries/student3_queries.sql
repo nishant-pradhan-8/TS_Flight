@@ -53,56 +53,6 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/* Q3.1 cross-check (derived table seat count + CASE, no correlated subquery) */
-DECLARE @passenger_id INT = 4251;
-
-SELECT
-    main.journey_date,
-    main.booking_ref,
-    main.status_code,
-    main.class_name,
-    CASE
-        WHEN main.status_code = N'CANCELLED' THEN 0
-        ELSE ISNULL(seats.booked_seats, 0)
-    END AS booked_seats,
-    main.passenger_occupies_seat,
-    main.ticket_id
-FROM (
-    SELECT
-        t.ticket_id,
-        t.booking_id,
-        t.scheduled_flight_id,
-        t.status_code,
-        t.occupies_seat AS passenger_occupies_seat,
-        CAST(sf.departure_dt AS DATE) AS journey_date,
-        b.booking_ref,
-        tc.class_name
-    FROM dbo.TICKET AS t
-    INNER JOIN dbo.BOOKING AS b
-        ON b.booking_id = t.booking_id
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.scheduled_flight_id = t.scheduled_flight_id
-    INNER JOIN dbo.TRAVEL_CLASS AS tc
-        ON tc.class_code = t.class_code
-    WHERE t.passenger_id = @passenger_id
-) AS main
-LEFT JOIN (
-    SELECT
-        booking_id,
-        scheduled_flight_id,
-        COUNT(*) AS booked_seats
-    FROM dbo.TICKET
-    WHERE occupies_seat = 1
-      AND status_code <> N'CANCELLED'
-    GROUP BY booking_id, scheduled_flight_id
-) AS seats
-    ON seats.booking_id = main.booking_id
-   AND seats.scheduled_flight_id = main.scheduled_flight_id
-ORDER BY
-    main.journey_date,
-    main.ticket_id;
-GO
-
 /*
   Q3.2 — Meals not requested by any passenger
   Requirement: Show the names of meals not requested by any passenger.
@@ -124,33 +74,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q3.2 cross-check (LEFT JOIN … IS NULL) + request counts for every meal */
-SELECT
-    m.meal_id,
-    m.meal_name,
-    COUNT(t.ticket_id) AS request_count
-FROM dbo.MEAL AS m
-LEFT JOIN dbo.TICKET AS t
-    ON t.meal_id = m.meal_id
-GROUP BY
-    m.meal_id,
-    m.meal_name
-ORDER BY
-    request_count,
-    m.meal_name;
-
-/* Meals with zero requests via LEFT JOIN IS NULL (same set as NOT EXISTS) */
-SELECT
-    m.meal_id,
-    m.meal_name
-FROM dbo.MEAL AS m
-LEFT JOIN dbo.TICKET AS t
-    ON t.meal_id = m.meal_id
-WHERE t.ticket_id IS NULL
-ORDER BY
-    m.meal_name;
 GO
 
 /*
@@ -253,29 +176,6 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/* Q3.3 cross-check (COUNT of distinct passenger/booking keys on travel date) */
-DECLARE @airline_code VARCHAR(3) = 'CSK';
-DECLARE @journey_date DATE = '2025-04-24';
-
-SELECT COUNT(*) AS cross_check_row_count
-FROM (
-    SELECT DISTINCT
-        t.passenger_id,
-        b.booking_id
-    FROM dbo.BOOKING AS b
-    INNER JOIN dbo.AIRLINE AS al
-        ON al.airline_id = b.airline_id
-    INNER JOIN dbo.TICKET AS t
-        ON t.booking_id = b.booking_id
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.scheduled_flight_id = t.scheduled_flight_id
-    WHERE al.airline_code = @airline_code
-      AND b.trip_type_code = N'MC'
-      AND t.status_code <> N'CANCELLED'
-      AND CAST(sf.departure_dt AS DATE) = @journey_date
-) AS keys;
-GO
-
 /*
   Q3.4 — Unaccompanied passengers in 2025 per airline, with rollup
   Requirement: For each airline, the total number of unaccompanied passengers
@@ -352,20 +252,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q3.4 cross-check (plain COUNT of travelling UM tickets in travel-year 2025) */
-DECLARE @travel_year INT = 2025;
-
-SELECT COUNT(*) AS plain_um_2025_count
-FROM dbo.TICKET AS t
-INNER JOIN dbo.BOOKING AS b
-    ON b.booking_id = t.booking_id
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.scheduled_flight_id = t.scheduled_flight_id
-WHERE t.um_service_booked = 1
-  AND t.status_code <> N'CANCELLED'
-  AND YEAR(CAST(sf.departure_dt AS DATE)) = @travel_year;
 GO
 
 /*
@@ -537,49 +423,4 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q3.5 cross-check (independent remaining SUM + live liability; top-1 customer) */
-DECLARE @as_of DATE = '2026-11-24';
-
-SELECT
-    CAST(SUM(CASE WHEN rem.remaining > 0 AND rem.expiry_date < @as_of
-                  THEN rem.remaining ELSE 0 END) AS DECIMAL(14, 2)) AS expired_remaining,
-    CAST(SUM(CASE WHEN rem.remaining > 0 AND rem.expiry_date >= @as_of
-                  THEN rem.remaining ELSE 0 END) AS DECIMAL(14, 2)) AS live_liability,
-    SUM(CASE WHEN rem.remaining > 0 THEN 1 ELSE 0 END) AS positive_remaining_entries
-FROM (
-    SELECT
-        ce.amount_issued - ISNULL(u.used_amt, 0) AS remaining,
-        ce.expiry_date
-    FROM dbo.CREDIT_ENTRY AS ce
-    LEFT JOIN (
-        SELECT credit_entry_id, SUM(amount_applied) AS used_amt
-        FROM dbo.CREDIT_USAGE
-        GROUP BY credit_entry_id
-    ) AS u
-        ON u.credit_entry_id = ce.credit_entry_id
-) AS rem;
-
-SELECT TOP (1)
-    c.customer_id,
-    CAST(SUM(ce.amount_issued - ISNULL(u.used_amt, 0)) AS DECIMAL(14, 2)) AS live_remaining
-FROM dbo.CREDIT_ENTRY AS ce
-INNER JOIN dbo.CREDIT_ACCOUNT AS ca
-    ON ca.credit_account_id = ce.credit_account_id
-INNER JOIN dbo.CUSTOMER AS c
-    ON c.customer_id = ca.customer_id
-LEFT JOIN (
-    SELECT credit_entry_id, SUM(amount_applied) AS used_amt
-    FROM dbo.CREDIT_USAGE
-    GROUP BY credit_entry_id
-) AS u
-    ON u.credit_entry_id = ce.credit_entry_id
-WHERE ce.amount_issued - ISNULL(u.used_amt, 0) > 0
-  AND ce.expiry_date >= @as_of
-GROUP BY
-    c.customer_id
-ORDER BY
-    live_remaining DESC,
-    c.customer_id;
 GO

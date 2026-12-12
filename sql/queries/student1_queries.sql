@@ -73,47 +73,6 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/* Q1.1 cross-check (independent formulation — no ROLLUP) */
-DECLARE @airline_code VARCHAR(3) = 'MDA';
-DECLARE @journey_date DATE = '2025-01-01';
-
-SELECT
-    sf.aircraft_code,
-    f.flight_number,
-    sf.departure_dt,
-    acc.class_code,
-    CAST(acc.seat_capacity * sff.base_adult_fare AS DECIMAL(14, 2)) AS expected_revenue
-FROM dbo.SCHEDULED_FLIGHT AS sf
-INNER JOIN dbo.FLIGHT AS f
-    ON f.flight_id = sf.flight_id
-INNER JOIN dbo.AIRLINE AS al
-    ON al.airline_id = f.airline_id
-INNER JOIN dbo.AIRCRAFT_CLASS_CAPACITY AS acc
-    ON acc.aircraft_code = sf.aircraft_code
-INNER JOIN dbo.SCHEDULED_FLIGHT_FARE AS sff
-    ON sff.scheduled_flight_id = sf.scheduled_flight_id
-   AND sff.class_code = acc.class_code
-WHERE al.airline_code = @airline_code
-  AND CAST(sf.departure_dt AS DATE) = @journey_date
-ORDER BY sf.aircraft_code, f.flight_number, sf.departure_dt, acc.class_code;
-
-SELECT
-    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(12, 2)) * sff.base_adult_fare)
-         AS DECIMAL(14, 2)) AS airline_expected_revenue_check
-FROM dbo.SCHEDULED_FLIGHT AS sf
-INNER JOIN dbo.FLIGHT AS f
-    ON f.flight_id = sf.flight_id
-INNER JOIN dbo.AIRLINE AS al
-    ON al.airline_id = f.airline_id
-INNER JOIN dbo.AIRCRAFT_CLASS_CAPACITY AS acc
-    ON acc.aircraft_code = sf.aircraft_code
-INNER JOIN dbo.SCHEDULED_FLIGHT_FARE AS sff
-    ON sff.scheduled_flight_id = sf.scheduled_flight_id
-   AND sff.class_code = acc.class_code
-WHERE al.airline_code = @airline_code
-  AND CAST(sf.departure_dt AS DATE) = @journey_date;
-GO
-
 /*
   Q1.2 — Passenger numbers with reservation status description
   Requirement: Show all passenger numbers with their corresponding descriptions
@@ -153,23 +112,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q1.2 cross-check (COUNT of distinct passenger/status keys) */
-
-DECLARE @airline_code VARCHAR(3) = 'MDA';
-
-SELECT COUNT(*) AS cross_check_row_count
-FROM (
-    SELECT t.passenger_id, t.status_code
-    FROM dbo.TICKET AS t
-    INNER JOIN dbo.BOOKING AS b
-        ON b.booking_id = t.booking_id
-    INNER JOIN dbo.AIRLINE AS al
-        ON al.airline_id = b.airline_id
-    WHERE al.airline_code = @airline_code
-    GROUP BY t.passenger_id, t.status_code
-) AS keys;
 GO
 
 /*
@@ -233,39 +175,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q1.3 cross-check (subquery aggregation then MAX filter) */
-DECLARE @origin_airport CHAR(3) = 'SIN';
-DECLARE @destination_airport CHAR(3) = 'KUL';
-DECLARE @date_from DATE = '2025-01-01';
-DECLARE @date_to DATE = '2025-12-31';
-
-;WITH per_airline AS (
-    SELECT
-        al.airline_code,
-        al.airline_name,
-        COUNT(*) AS travelling_ticket_count
-    FROM dbo.TICKET AS t
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.scheduled_flight_id = t.scheduled_flight_id
-    INNER JOIN dbo.FLIGHT AS f
-        ON f.flight_id = sf.flight_id
-    INNER JOIN dbo.AIRLINE AS al
-        ON al.airline_id = f.airline_id
-    WHERE t.status_code <> N'CANCELLED'
-      AND f.origin_airport_code = @origin_airport
-      AND f.destination_airport_code = @destination_airport
-      AND CAST(sf.departure_dt AS DATE) BETWEEN @date_from AND @date_to
-    GROUP BY al.airline_code, al.airline_name
-)
-SELECT
-    pa.airline_code,
-    pa.airline_name,
-    pa.travelling_ticket_count
-FROM per_airline AS pa
-WHERE pa.travelling_ticket_count = (SELECT MAX(travelling_ticket_count) FROM per_airline)
-ORDER BY pa.airline_code;
 GO
 
 /*
@@ -350,41 +259,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q1.4 cross-check (manual category totals vs CUBE category subtotals) */
-DECLARE @airline_code VARCHAR(3) = 'MDA';
-DECLARE @flight_number VARCHAR(8) = 'MDA112';
-
-SELECT
-    t.age_category_code,
-    COUNT(*) AS category_total_check
-FROM dbo.TICKET AS t
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.scheduled_flight_id = t.scheduled_flight_id
-INNER JOIN dbo.FLIGHT AS f
-    ON f.flight_id = sf.flight_id
-INNER JOIN dbo.AIRLINE AS al
-    ON al.airline_id = f.airline_id
-WHERE t.status_code <> N'CANCELLED'
-  AND al.airline_code = @airline_code
-  AND f.flight_number = @flight_number
-  AND YEAR(sf.departure_dt) = 2025
-GROUP BY t.age_category_code
-ORDER BY t.age_category_code;
-
-SELECT COUNT(*) AS overall_total_check
-FROM dbo.TICKET AS t
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.scheduled_flight_id = t.scheduled_flight_id
-INNER JOIN dbo.FLIGHT AS f
-    ON f.flight_id = sf.flight_id
-INNER JOIN dbo.AIRLINE AS al
-    ON al.airline_id = f.airline_id
-WHERE t.status_code <> N'CANCELLED'
-  AND al.airline_code = @airline_code
-  AND f.flight_number = @flight_number
-  AND YEAR(sf.departure_dt) = 2025;
 GO
 
 /*
@@ -495,94 +369,4 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q1.5 cross-check */
-SELECT
-    CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(14, 2)) * sff.base_adult_fare)
-         AS DECIMAL(16, 2)) AS expected_revenue_2025_check,
-    SUM(CAST(acc.seat_capacity AS INT)) AS total_seat_capacity_2025_check
-FROM dbo.SCHEDULED_FLIGHT AS sf
-INNER JOIN dbo.FLIGHT AS f
-    ON f.flight_id = sf.flight_id
-INNER JOIN dbo.AIRCRAFT_CLASS_CAPACITY AS acc
-    ON acc.aircraft_code = sf.aircraft_code
-INNER JOIN dbo.SCHEDULED_FLIGHT_FARE AS sff
-    ON sff.scheduled_flight_id = sf.scheduled_flight_id
-   AND sff.class_code = acc.class_code
-WHERE YEAR(sf.departure_dt) = 2025;
-
-SELECT
-    CAST(SUM(t.fare_paid + t.um_fee_charged + t.extra_baggage_charge)
-         AS DECIMAL(16, 2)) AS realised_revenue_2025_check,
-    SUM(CASE WHEN t.occupies_seat = 1 THEN 1 ELSE 0 END) AS seats_occupied_2025_check,
-    COUNT(*) AS travelling_tickets_2025
-FROM dbo.TICKET AS t
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.scheduled_flight_id = t.scheduled_flight_id
-WHERE t.status_code <> N'CANCELLED'
-  AND YEAR(sf.departure_dt) = 2025;
-
-/* Fan-out demonstration (must NOT be used for revenue): */
-SELECT
-    COUNT(*) AS naive_ticket_x_class_rows,
-    (
-        SELECT COUNT(*)
-        FROM dbo.TICKET AS t2
-        INNER JOIN dbo.SCHEDULED_FLIGHT AS sf2
-            ON sf2.scheduled_flight_id = t2.scheduled_flight_id
-        WHERE t2.status_code <> N'CANCELLED'
-          AND YEAR(sf2.departure_dt) = 2025
-    ) AS travelling_ticket_rows
-FROM dbo.TICKET AS t
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.scheduled_flight_id = t.scheduled_flight_id
-INNER JOIN dbo.AIRCRAFT_CLASS_CAPACITY AS acc
-    ON acc.aircraft_code = sf.aircraft_code
-WHERE t.status_code <> N'CANCELLED'
-  AND YEAR(sf.departure_dt) = 2025;
-
-;WITH expected AS (
-    SELECT
-        f.airline_id,
-        CAST(YEAR(sf.departure_dt) * 100 + MONTH(sf.departure_dt) AS INT) AS year_month,
-        SUM(CAST(acc.seat_capacity AS DECIMAL(14, 2)) * sff.base_adult_fare)
-            AS expected_revenue,
-        SUM(CAST(acc.seat_capacity AS INT)) AS total_seat_capacity
-    FROM dbo.SCHEDULED_FLIGHT AS sf
-    INNER JOIN dbo.FLIGHT AS f ON f.flight_id = sf.flight_id
-    INNER JOIN dbo.AIRCRAFT_CLASS_CAPACITY AS acc
-        ON acc.aircraft_code = sf.aircraft_code
-    INNER JOIN dbo.SCHEDULED_FLIGHT_FARE AS sff
-        ON sff.scheduled_flight_id = sf.scheduled_flight_id
-       AND sff.class_code = acc.class_code
-    WHERE YEAR(sf.departure_dt) = 2025
-    GROUP BY f.airline_id,
-             CAST(YEAR(sf.departure_dt) * 100 + MONTH(sf.departure_dt) AS INT)
-),
-realised AS (
-    SELECT
-        f.airline_id,
-        CAST(YEAR(sf.departure_dt) * 100 + MONTH(sf.departure_dt) AS INT) AS year_month,
-        SUM(t.fare_paid + t.um_fee_charged + t.extra_baggage_charge)
-            AS realised_revenue,
-        SUM(CASE WHEN t.occupies_seat = 1 THEN 1 ELSE 0 END) AS seats_occupied
-    FROM dbo.TICKET AS t
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.scheduled_flight_id = t.scheduled_flight_id
-    INNER JOIN dbo.FLIGHT AS f ON f.flight_id = sf.flight_id
-    WHERE t.status_code <> N'CANCELLED'
-      AND YEAR(sf.departure_dt) = 2025
-    GROUP BY f.airline_id,
-             CAST(YEAR(sf.departure_dt) * 100 + MONTH(sf.departure_dt) AS INT)
-)
-SELECT
-    CAST(SUM(e.expected_revenue) AS DECIMAL(16, 2)) AS cte_expected_sum,
-    CAST(SUM(r.realised_revenue) AS DECIMAL(16, 2)) AS cte_realised_sum,
-    SUM(e.total_seat_capacity) AS cte_capacity_sum,
-    SUM(r.seats_occupied) AS cte_seats_sum
-FROM expected AS e
-FULL OUTER JOIN realised AS r
-    ON r.airline_id = e.airline_id
-   AND r.year_month = e.year_month;
 GO

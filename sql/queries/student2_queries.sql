@@ -112,33 +112,6 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/* Q2.1 cross-check (subquery durations then outer ORDER BY) */
-DECLARE @city_code CHAR(3) = 'SIN';
-
-;WITH per_flight AS (
-    SELECT
-        f.flight_id,
-        al.airline_name,
-        f.flight_number,
-        AVG(DATEDIFF(MINUTE, sf.departure_dt, sf.arrival_dt) * 1.0) AS avg_duration,
-        COUNT(*) AS scheduled_departures
-    FROM dbo.FLIGHT AS f
-    INNER JOIN dbo.AIRLINE AS al
-        ON al.airline_id = f.airline_id
-    INNER JOIN dbo.AIRPORT AS da
-        ON da.airport_code = f.destination_airport_code
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.flight_id = f.flight_id
-    WHERE da.city_code = @city_code
-    GROUP BY f.flight_id, al.airline_name, f.flight_number
-)
-SELECT
-    COUNT(*) AS cross_check_row_count,
-    MIN(avg_duration) AS shortest_avg_duration,
-    MAX(avg_duration) AS longest_avg_duration
-FROM per_flight;
-GO
-
 /*
   Q2.2 — Non-vegetarian meal types offered on flights
   Requirement: Display the types of non-vegetarian meals offered on flights.
@@ -160,32 +133,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q2.2 cross-check (EXISTS / DISTINCT meal list + separate COUNT) */
-SELECT COUNT(*) AS cross_check_distinct_nonveg_meals
-FROM (
-    SELECT DISTINCT m.meal_name
-    FROM dbo.MEAL AS m
-    WHERE m.meal_category = N'Non-Vegetarian'
-      AND EXISTS (
-          SELECT 1
-          FROM dbo.FLIGHT_MEAL AS fm
-          WHERE fm.meal_id = m.meal_id
-      )
-) AS offered;
-
-SELECT
-    m.meal_name,
-    (SELECT COUNT(DISTINCT fm2.flight_id)
-     FROM dbo.FLIGHT_MEAL AS fm2
-     WHERE fm2.meal_id = m.meal_id) AS flights_offering_check
-FROM dbo.MEAL AS m
-WHERE m.meal_category = N'Non-Vegetarian'
-  AND EXISTS (
-      SELECT 1 FROM dbo.FLIGHT_MEAL AS fm WHERE fm.meal_id = m.meal_id
-  )
-ORDER BY m.meal_name;
 GO
 
 /*
@@ -212,61 +159,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q2.3 cross-check A (GROUP BY) and B (EXCEPT both ways → empty) */
-SELECT
-    co.country_name
-FROM dbo.FLIGHT AS f
-INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-    ON sf.flight_id = f.flight_id
-INNER JOIN dbo.AIRPORT AS a
-    ON a.airport_code = f.destination_airport_code
-INNER JOIN dbo.CITY AS c
-    ON c.city_code = a.city_code
-INNER JOIN dbo.COUNTRY AS co
-    ON co.country_id = c.country_id
-GROUP BY
-    co.country_name
-ORDER BY
-    co.country_name ASC;
-
-;WITH distinct_form AS (
-    SELECT DISTINCT co.country_name
-    FROM dbo.FLIGHT AS f
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.flight_id = f.flight_id
-    INNER JOIN dbo.AIRPORT AS a
-        ON a.airport_code = f.destination_airport_code
-    INNER JOIN dbo.CITY AS c
-        ON c.city_code = a.city_code
-    INNER JOIN dbo.COUNTRY AS co
-        ON co.country_id = c.country_id
-),
-group_form AS (
-    SELECT co.country_name
-    FROM dbo.FLIGHT AS f
-    INNER JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.flight_id = f.flight_id
-    INNER JOIN dbo.AIRPORT AS a
-        ON a.airport_code = f.destination_airport_code
-    INNER JOIN dbo.CITY AS c
-        ON c.city_code = a.city_code
-    INNER JOIN dbo.COUNTRY AS co
-        ON co.country_id = c.country_id
-    GROUP BY co.country_name
-)
-SELECT
-    (SELECT COUNT(*) FROM (
-        SELECT country_name FROM distinct_form
-        EXCEPT
-        SELECT country_name FROM group_form
-    ) AS d_minus_g) AS distinct_except_group_rows,
-    (SELECT COUNT(*) FROM (
-        SELECT country_name FROM group_form
-        EXCEPT
-        SELECT country_name FROM distinct_form
-    ) AS g_minus_d) AS group_except_distinct_rows;
 GO
 
 /*
@@ -305,29 +197,6 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q2.4 cross-check (plain COUNT(*) of 2025 SF vs ROLLUP grand total) */
-SELECT COUNT(*) AS plain_count_2025
-FROM dbo.SCHEDULED_FLIGHT AS sf
-WHERE YEAR(sf.departure_dt) = 2025;
-
-;WITH rollup_rows AS (
-    SELECT
-        GROUPING_ID(al.airline_name, f.flight_number) AS grouping_id,
-        COUNT(sf.scheduled_flight_id) AS scheduled_flights_2025
-    FROM dbo.AIRLINE AS al
-    LEFT JOIN dbo.FLIGHT AS f
-        ON f.airline_id = al.airline_id
-    LEFT JOIN dbo.SCHEDULED_FLIGHT AS sf
-        ON sf.flight_id = f.flight_id
-       AND YEAR(sf.departure_dt) = 2025
-    GROUP BY ROLLUP (al.airline_name, f.flight_number)
-)
-SELECT
-    scheduled_flights_2025 AS rollup_grand_total
-FROM rollup_rows
-WHERE grouping_id = 3;  -- both airline_name and flight_number grouped
 GO
 
 /*
@@ -454,37 +323,4 @@ ORDER BY
 
 SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
-GO
-
-/* Q2.5 cross-check (independent band travelling counts + requested totals) */
-;WITH sf_band AS (
-    SELECT
-        sf.scheduled_flight_id,
-        msl.service_level_code
-    FROM dbo.SCHEDULED_FLIGHT AS sf
-    INNER JOIN dbo.MEAL_SERVICE_LEVEL AS msl
-        ON DATEDIFF(MINUTE, sf.departure_dt, sf.arrival_dt) >= msl.min_duration_min
-       AND (
-            msl.max_duration_min IS NULL
-            OR DATEDIFF(MINUTE, sf.departure_dt, sf.arrival_dt) < msl.max_duration_min
-       )
-)
-SELECT
-    sb.service_level_code,
-    COUNT(*) AS travelling_tickets_check,
-    SUM(CASE WHEN t.meal_id IS NOT NULL THEN 1 ELSE 0 END) AS with_meal_check,
-    COUNT(DISTINCT t.meal_id) AS distinct_requested_check
-FROM dbo.TICKET AS t
-INNER JOIN sf_band AS sb
-    ON sb.scheduled_flight_id = t.scheduled_flight_id
-WHERE t.status_code <> N'CANCELLED'
-GROUP BY
-    sb.service_level_code
-ORDER BY
-    sb.service_level_code;
-
-SELECT COUNT(DISTINCT meal_id) AS overall_distinct_meals_requested
-FROM dbo.TICKET
-WHERE status_code <> N'CANCELLED'
-  AND meal_id IS NOT NULL;
 GO

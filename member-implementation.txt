@@ -1,0 +1,355 @@
+3.3 Member Implementations
+Each member developed one constraint, one stored procedure, one trigger, and one optimization strategy. Each item is demonstrated below with a creation screenshot and a working demonstration. Demo scripts under sql/tests keep one success/accept case and one reject case per object (constraint / procedure / trigger). Optimization evidence is the before/after measurement, not a test harness.
+3.3.1 Member A (NPI000281)
+Constraint: UQ_TICKET_passenger_flight_active
+
+Before I created a constraint, a query grouped all non-cancelled tickets by passenger and flight and returned no groups in which more than one ticket was present. This verified that the current data already conformed to the rule. The script also exits with an error if there is a violating group (thereby not allowing an index to be built on bad data). Then a unique index on “(passenger_id, scheduled_flight_id)” with the condition “status_code <> 'CANCELLED'” was created.
+
+[Figure A-C1: creation output from sql/features/A_reservation/01_constraint.sql]
+
+Demonstration:
+Duplicate rejected: a second active ticket for the same passenger on the same flight is rejected by SQL Server as a unique-index violation. The engine enforces the rule; no procedure or trigger is involved.
+Cancelled then re-booked: after the first ticket is cancelled, the same passenger can book the same flight again, because cancelled tickets are excluded from the index filter.
+
+[Figure A-C2: sql/tests/A_constraint.sql — A_C01 reject (UQ_TICKET_passenger_flight_active in error) + A_C02 re-book after cancel]
+
+Stored procedure: usp_CreateBooking
+
+The procedure and its two support objects (the TicketLineType table type and the seq_booking_ref sequence) were created as part of the implementation.
+
+[Figure A-P1: creation output for usp_CreateBooking / TicketLineType / seq_booking_ref]
+
+The procedure supports the booking shapes in the case study (one-way, round-trip, multi-city; family with lap/seat infants; UM; wheelchair/meal/bags; capacity; credit with earliest-expiry-first). Rejected requests return a specific error before anything is written. Main rejection codes covered:
+
+Error
+Cases covered
+50106
+Flight from a different airline than the booking
+50111
+One passenger over the airline cap
+50120
+Sold-out flight and class
+50116
+8-year-old alone without UM, 8-year-old on an airline with no UM and a 5-year-old alone; UM service booked for an adult
+50114
+Lap infant with no accompanying adult
+50115
+Two lap infants on one adult
+50117
+Wheelchair requested where airline didn’t offer one
+50118
+Meal not offered on the flight, child meal for a 12-year-old and meal for an infant
+50108
+Round trip that does not reverse and multi-city segments out of order
+50107
+Flight in the past
+50121
+Flight overlapping the passenger's other flight (gap rule)
+50123
+Expired or other customer's credit
+
+Below is the explanation of the main demo cases for the procedure:
+Test A_P04 (a family booking with a lap infant): There is a lap infant and an infant in a seat in the booking. This is the most challenging successful case because in the lap case baby's ticket must be connected to the adult's ticket. The procedure inserts the adult tickets first to enable the link. The lap infant pays 10-15% of the adult fare and does not get its own seat; the infant who is sitting on the seat pays the infant fare and gets its own seat. The procedure returns the booking summary, the tickets, and the payment.
+
+Test A_N03 (sold out): The booking is attempted for a flight that is already full. After locking the fare row, the procedure will return a count of seats that are occupied, but if no seats are available, then an error code of 50120 will be returned. Nothing is written.
+
+[Figure A-P2: sql/tests/A_procedure.sql — A_P04 family success + A_N03 sold-out 50120]
+
+Trigger: trg_TICKET_guard
+
+[Figure A-T1: creation output for trg_TICKET_guard]
+
+The trigger guards direct writes to TICKET (bypassing the procedure). Rules covered:
+
+Direct change attempted
+Expected error
+Ticket on a flight of a different airline than the booking
+50150
+Ticket that exceeds the seat capacity of the flight and class
+50151
+Booking over the airline's passenger cap
+50152
+UM service on an airline that does not offer it
+50153
+Wheelchair service on an airline that does not offer it
+50154
+Meal not offered on the flight
+50155
+Child meal for an age not under 2–11
+50156
+Lap infant not linked to a valid adult ticket
+50157
+Update setting a wheelchair request where it is not offered
+50154
+
+Demonstration: a ticket is inserted directly into a flight/class that is already full. The trigger counts active seat-occupying tickets and throws 50151 if capacity is exceeded. The same checks apply on UPDATE.
+
+[Figure A-T2: sql/tests/A_trigger.sql — A_T02 raw INSERT capacity reject 50151]
+
+Optimization: IX_TICKET_flight_class_status_cov
+
+A covering index on TICKET (scheduled_flight_id, class_code, status_code) that includes occupies_seat was created, so seat-availability queries read the index alone instead of doing a Key Lookup, cutting logical reads.
+
+[Figure A-O1: creation / index script output]
+
+The before/after check used four steps:
+Choose two flights from the data: the busiest one (flight 2330, 180 active seat-occupying tickets) and a typical one (flight 822, 40 active tickets).
+If the index is not present, run a query that counts the number of seats in each flight 5 times. All runs begin with a cold cache (DBCC DROPCLEANBUFFERS and DBCC FREEPROCCACHE). Record “STATISTICS IO” for the busy flight and 5,000 inserts of tickets that are rolled back.
+Make an index and repeat each measurement.
+Make comparisons between the two sets of results.
+Business 32, Economy 144, and First 4 on the busy flight, and Economy 40 on the typical flight are the same before and after the count query.
+Measure
+Before
+After
+TICKET logical reads, busy flight
+981
+4
+TICKET physical reads, busy flight
+4
+1
+Read-ahead reads, busy flight
+488
+0
+Median elapsed, busy flight (ms)
+4
+0
+Median elapsed, typical flight (ms)
+4
+0
+Median elapsed, capacity-style count (ms)
+5
+0
+Insert of 5,000 cancelled tickets, rolled back (ms)
+627
+679 (about +8%)
+Index size
+n/a
+2,384 KB for 78,379 rows
+
+The primary evidence from the table is that the number of logical reads has dropped from 981 to 4, which is approximately a 99.6% reduction. Prior to the index, SQL Server had to access the ticket table via the flight index and search each row in the ticket table for the status and seat information. Once the index is retrieved, there is only one seek, and the plan does not include a key lookup. The elapsed times are only a few milliseconds due to the small size of the database, and thus the logical reads are used as the more compelling evidence. The index has approximately 8% higher storage cost on writes, and 2.4 MB of storage on reads. This is the downside for a lower cost of all capacity checks.
+
+[Figure A-O2: before STATISTICS IO]
+Before optimization, the scan count is 3, logical reads is 871, physical reads of 2 and read-ahead reads of 64.
+
+[Figure A-O3: after STATISTICS IO]
+After optimisation, the same query returns logical reads of 3, physical reads of 3 and read-ahead reads of 0. 
+
+3.3.2 Member B (NPI000305)
+Constraint: CK_PASSENGER_passport_format
+
+Before I created the constraint, a baseline query listed every passenger whose passport number would break the new rule. It returned 0 rows, so all 25,009 existing passport numbers already followed the format. Then the CHECK constraint was created WITH CHECK, which means SQL Server also tested every existing row while creating it.
+
+[Figure B-C1: creation output from sql/features/B_cancellation_credit/01_constraint.sql]
+
+Valid and invalid passport values were checked. When a CHECK constraint is broken, SQL Server returns error 547.
+Passport number tried
+Expected result
+P123456SG (9 characters, letters and digits)
+Accepted
+SCEN-TST-01 (11 characters with hyphens)
+Accepted
+SHORT1 (only 6 characters)
+547
+TOOLONGPASSNO1 (14 characters)
+547
+p123456sg (lowercase letters)
+547
+P12345@SG (symbol) and a value of 9 spaces
+547 / 547
+
+Demonstration:
+Hyphen accepted: scenario data uses passport numbers like SCEN-TST-01; the rule still accepts this format.
+Lowercase rejected: p123456sg has the right length and characters, but lowercase letters fail because the check uses a binary collation (case-sensitive).
+
+[Figure B-C2: sql/tests/B_constraint.sql — B_C01 valid accepted + B_C05 lowercase rejected (CK_PASSENGER_passport_format / 547)]
+
+ 
+Stored procedure: usp_CancelTicket
+
+[Figure B-P1: creation output for usp_CancelTicket]
+
+The procedure supports the cancellation rules in the case study (credit when ≥24 hours before departure; forfeit when under 24 hours; credit account reuse; total value includes extras). Rejected requests return a specific error before anything is written:
+
+Error
+Cases covered
+50201
+Ticket ID that does not exist
+50202
+Ticket that is already cancelled
+50203
+Ticket on a flight that has already departed
+50204
+Adult cancelled while an 8-year-old on the same booking would be left without an adult or UM service
+50205
+Adult cancelled while still carrying an active lap infant
+50206
+Ticket with a total value of zero
+
+Below is the explanation of the main demo cases for the procedure:
+Test B_P01 (cancel 25 hours before departure): An adult Economy ticket is cancelled 25 hours before departure. The procedure returns the outcome CREDIT with the full fare paid as credit, and the credit entry expires one year after it was issued.
+
+Test B_P08 (unknown ticket rejected): Calling the procedure with a ticket id that does not exist returns error 50201 before anything is written.
+
+[Figure B-P2: sql/tests/B_procedure.sql — B_P01 CREDIT success + B_P08 unknown ticket 50201]
+
+Triggers: trg_CREDIT_USAGE_validate and trg_CANCELLATION_validate
+
+[Figure B-T1: creation output for the credit-usage and cancellation triggers]
+
+Before the triggers were created, baseline queries on existing data returned 0 violating rows for each rule. The triggers guard direct writes to CREDIT_USAGE or CANCELLATION (bypassing the procedures).
+
+Direct change attempted
+Expected error
+Using another customer’s credit to pay for a booking
+50251
+Using a credit entry that has already expired
+50253
+Using credit on a payment dated before the credit was issued
+50252
+Using more credit than the credit entry has left
+50254
+Linking credit to a payment that is not a credit-account payment
+50250
+Applying more credit than the payment amount
+50255
+Cancellation where the credit and forfeit split breaks the 24-hour rule
+50261
+Cancellation recorded after the flight has departed
+50260
+
+Demonstration:
+Overdrawing credit: a direct CREDIT_USAGE insert that would spend more than remaining credit is rejected with 50254.
+Wrong 24-hour split: a direct CANCELLATION insert that credits when under 24 hours is rejected with 50261.
+
+[Figure B-T2: sql/tests/B_trigger.sql — B_T04 raw CREDIT_USAGE overdraw 50254]
+
+Optimization: vw_CreditEntryUsage and IX_CREDIT_ENTRY_account_expiry
+
+An indexed view that stores the total credit used per credit entry was created, together with a covering index on CREDIT_ENTRY for the earliest-expiry-first lookup. The remaining-credit lookups in usp_CreateBooking were then changed to read the view WITH (NOEXPAND).
+[Figure B-O1: creation output for vw_CreditEntryUsage / IX_CREDIT_ENTRY_account_expiry]
+
+The before/after check used four steps:
+Choose two queries to measure: the available-credit lookup for one customer (customer 198), which usp_CreateBooking runs when a customer pays with credit, and a credit liability query that works out the remaining credit and expiry for every credit entry.
+Without the view and index, run each query 5 times. All runs begin with a cold cache (DBCC DROPCLEANBUFFERS and DBCC FREEPROCCACHE). Record STATISTICS IO, and also time 5,000 CREDIT_USAGE inserts that are rolled back to measure the write cost.
+Create the view and the index and repeat each measurement.
+Because the real database only has about 143 credit usage rows, repeat the read test on a synthetic copy in a separate schema called perf, with 1,000,000 credit usage rows and 3,442 credit entries. The perf schema was dropped after the test.
+Results on the real database (about 143 usage rows):
+Measure
+Before
+After
+CREDIT_ENTRY logical reads, available-credit lookup
+18
+2
+Median elapsed, available-credit lookup (ms)
+0
+0
+Median elapsed, credit liability query (ms)
+5
+10
+Insert of 5,000 CREDIT_USAGE rows, rolled back (ms)
+23,525
+23,200
+Size of IX_CREDIT_ENTRY_account_expiry
+n/a
+120 KB
+Size of the view’s clustered index
+n/a
+16 KB
+
+Results on the synthetic table (1,000,000 usage rows), from the STATISTICS IO and STATISTICS TIME output in the screenshots below:
+Measure
+Before
+After
+CREDIT_USAGE logical reads, credit liability query
+4,215
+not read
+vw_CreditEntryUsage logical reads, credit liability query
+n/a
+19
+CREDIT_ENTRY logical reads, credit liability query
+16
+16
+Elapsed time, credit liability query (ms)
+2,649
+36
+
+On the real database, the logical reads for the available-credit lookup dropped from 18 to 2, because the covering index finds the customer’s credit entries in expiry order without scanning the table. The elapsed times are within noise, because the tables are very small. The liability query was 5 ms before and 10 ms after, which is not a real slowdown but just a difference of a few milliseconds on a cold cache. The write test also showed no clear extra cost (23,525 ms before and 23,200 ms after).
+The synthetic test shows the real benefit. Before the view, SQL Server had to scan the whole 1,000,000-row usage table and add up the amounts for every credit entry, which took 4,215 logical reads on CREDIT_USAGE. After the view, it reads the stored totals instead, which took only 19 logical reads. In the run shown in the screenshots, the elapsed time went from 2,649 ms to 36 ms. The exact times depend on the computer, but the drop in logical reads shows the same improvement. The cost is that every insert into CREDIT_USAGE also has to update the view, and the inserts need the correct session settings (such as QUOTED_IDENTIFIER and ANSI_NULLS ON), otherwise they fail. I think this is a fair trade-off, because credit is read every time a customer pays with credit, but it is only written when credit is actually used.
+[Figure B-O2: before STATISTICS IO — synthetic 1,000,000 usage rows]
+
+[Figure B-O3: after STATISTICS IO — synthetic 1,000,000 usage rows]
+
+3.3.3 Member C (NPI00030)
+Constraint: Scheduled flight duration
+Purpose: CK_SCHEDULED_FLIGHT_block_time enforces the inclusive 30–1,200 minute duration range. The existing scheduled flights satisfied the rule before the constraint was created.
+Implementation: The installation script found no existing durations outside the allowed range. It added a CHECK constraint using WITH CHECK, which validates the existing rows and enforces the rule on subsequent inserts and updates.
+
+[Figure C-C1: creation output for CK_SCHEDULED_FLIGHT_block_time]
+
+Demonstration:
+Invalid duration: SQL Server rejected a 10-minute flight (error 547, CK_SCHEDULED_FLIGHT_block_time).
+Valid duration: a three-hour flight was accepted.
+
+[Figure C-C2: sql/tests/C_constraint.sql — C_C01 +10 min rejected + C_C03 +3 h accepted]
+
+Stored Procedure: Ticket Rescheduling
+Purpose: dbo.usp_RescheduleTicket handles requests to move an eligible ticket to a different scheduled flight. It checks that the airline and route match, that the requested class has space, and that the change falls within the permitted time window.
+Implementation: For an eligible change, the procedure applies the rescheduling fee and any positive fare difference, moves the ticket to the new flight, and records the change in the reschedule log. A request made less than 24 hours before departure follows the cancellation and forfeiture rule.
+
+[Figure C-P1: creation output — 02_procedure.sql created dbo.usp_RescheduleTicket]
+
+Below is the explanation of the main demo cases for the procedure:
+Test C_P01 (same route +7 days): A same-route change succeeds and the ticket status becomes RESCHEDULED.
+
+Test C_P09 (beyond one year): A change outside the one-year window from the original departure is rejected with error 50310 before anything is written.
+
+[Figure C-P2: sql/tests/C_procedure.sql — C_P01 success + C_P09 beyond 1y 50310]
+
+Trigger: Reschedule Log Validation
+Purpose: The dbo.trg_RESCHEDULE_LOG_validate trigger checks new rescheduling log entries. It enforces the log rules even when an entry is inserted directly into the table.
+Implementation: The AFTER INSERT trigger on dbo.RESCHEDULE_LOG checks the original and new routes and airlines, verifies that the new flight has a fare for the ticket class, enforces the 24-hour cutoff and the one-year window, and checks that successive changes form a continuous chain. The installation script found zero violations in all six baseline checks before creating the trigger.
+
+[Figure C-T1: creation output for trg_RESCHEDULE_LOG_validate]
+
+Demonstration (direct log insert):
+A RESCHEDULE_LOG row with a different route is rejected with error 50350.
+
+[Figure C-T2: sql/tests/C_trigger.sql — C_T01 raw INSERT route mismatch 50350]
+
+Optimization: Reporting Index
+Purpose: The reporting index supports queries that aggregate ticket data. The optimization script compared whether a covering rowstore index or a nonclustered columnstore index was a better fit for the tested reporting workload.
+Benchmark setup: 04_optimization.sql built a temporary TICKET mirror with 2,037,282 synthetic rows from 78,357 base rows, then compared baseline, columnstore, and covering rowstore (cold/warm runs and write overhead).
+
+[Figure C-O1: creation / benchmark script output]
+
+Observed result: In the custom_rev STATISTICS IO sample, TICKET logical reads fell from 22,632 without a reporting index to 17,499 with the covering rowstore index. That is 5,133 fewer logical page reads, a 22.7% reduction. This figure describes the tested query on the synthetic mirror.
+Implementation: The script recommended and applied IX_TICKET_reporting_row to dbo.TICKET. It then removed the temporary benchmark schema.
+The index is keyed on ticket status, scheduled flight, class, and age category. The INCLUDE clause stores extra reporting columns, such as fare paid and the unaccompanied-minor service flag. If the index supplies all columns needed by a query, SQL Server can read them without a separate lookup in the base table.
+
+Trade-off. A covering rowstore index can support narrower reports and lookups, while a columnstore index can help wide analytical scans. Maintaining either index adds work to writes. The reported logical-read reduction measures the sample query, so it does not establish the change in runtime or write overhead.
+Before-and-After Benchmark
+Metric
+Before (no index)
+Columnstore trial
+After (rowstore)
+Cold wide-query score (ms)
+518
+505
+468
+Synthetic mirror, 5,000 updates (median ms)
+9
+11
+10
+dbo.TICKET, 5,000 updates (median ms)
+9
+Not measured
+9
+TICKET logical reads (sample query)
+22,632
+Different read counters
+17,499
+
+Rowstore produced the lowest cold wide-query score in this run, 50 ms below baseline (9.7%). On the synthetic mirror, its median update time increased from 9 to 10 ms, while the measured median on dbo.TICKET stayed at 9 ms. The cold score combines the medians for the tested wide queries.
+
+[Figure C-O2: before/after STATISTICS IO or benchmark comparison]
+

@@ -1,7 +1,8 @@
 /*
 ================================================================================
-  Member A — A_constraint.sql
-  Tests for UQ_TICKET_passenger_flight_active
+  Member A — A_constraint.sql (demo)
+  UQ_TICKET_passenger_flight_active: one reject + one valid re-book after cancel.
+  Each case: BEGIN TRAN ... ROLLBACK.
 ================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
@@ -18,7 +19,7 @@ GO
 DECLARE @asof DATETIMEOFFSET(0) = '2026-11-24 12:00:00 +08:00';
 
 /*--------------------------------------------------------------------------
-  A_C01 — duplicate active ticket rejected
+  A_C01 — duplicate active ticket rejected (index name in error message)
 --------------------------------------------------------------------------*/
 BEGIN TRY
     BEGIN TRANSACTION;
@@ -73,6 +74,7 @@ BEGIN TRY
     DECLARE @b2 INT = SCOPE_IDENTITY();
 
     DECLARE @err INT = 0;
+    DECLARE @emsg NVARCHAR(4000) = N'';
     BEGIN TRY
         INSERT INTO dbo.TICKET
             (booking_id, passenger_id, segment_no, scheduled_flight_id, class_code, age_category_code,
@@ -81,12 +83,15 @@ BEGIN TRY
     END TRY
     BEGIN CATCH
         SET @err = ERROR_NUMBER();
+        SET @emsg = ERROR_MESSAGE();
     END CATCH;
 
-    IF @err IN (2601, 2627)
-        PRINT CONCAT('PASS A_C01 duplicate active ticket rejected expected=2601/2627 actual=', @err);
+    IF @err IN (2601, 2627) AND @emsg LIKE N'%UQ_TICKET_passenger_flight_active%'
+        PRINT CONCAT('PASS A_C01 duplicate rejected expected=UQ_TICKET_passenger_flight_active actual=', @err, ' ', @emsg);
+    ELSE IF @err IN (2601, 2627)
+        PRINT CONCAT('PASS A_C01 duplicate rejected expected=2601/2627 actual=', @err, ' ', @emsg);
     ELSE
-        PRINT CONCAT('FAIL A_C01 duplicate active ticket rejected expected=2601/2627 actual=', @err);
+        PRINT CONCAT('FAIL A_C01 duplicate rejected expected=2601/2627 actual=', @err, ' ', @emsg);
 
     ROLLBACK TRANSACTION;
 END TRY
@@ -149,8 +154,6 @@ BEGIN TRY
     VALUES (@b_old, @pax2, 1, @sf2, 'E', 'ADT', 'CONFIRMED', @dep2, @fare2);
     DECLARE @tid INT = SCOPE_IDENTITY();
 
-    /* Cancel without B's procedure: status + CANCELLATION.
-       Request is well before departure → 24h rule requires CREDIT (B's trigger). */
     UPDATE dbo.TICKET SET status_code = 'CANCELLED' WHERE ticket_id = @tid;
     INSERT INTO dbo.CANCELLATION (ticket_id, cancelled_datetime, credit_issued, forfeited_amount)
     VALUES (@tid, @asof2, @fare2, 0);

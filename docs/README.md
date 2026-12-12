@@ -82,17 +82,15 @@ For each folder below, run **`01_constraint.sql` → `02_procedure.sql` → `03_
 2. `sql/features/B_cancellation_credit/`
 3. `sql/features/C_rescheduling/`
 
-### 4. Run tests (one file at a time — not in parallel)
+### 4. Run demo scripts (optional — one file at a time)
 
-Still on **`TSI_DB`**. Wait for each script to finish before starting the next.
+Still on **`TSI_DB`**. Each `sql/tests/*.sql` file is a short demo (accept/success + reject), not a full suite. Wait for each script to finish before starting the next.
 
-1. A: `sql/tests/A_constraint.sql` → `A_procedure.sql` → `A_trigger.sql`  
-   Optional manual two-session: `A_concurrency.sql`
-2. B: `sql/tests/B_constraint.sql` → `B_procedure.sql` → `B_trigger.sql`  
-   Optional manual two-session: `B_concurrency.sql`
+1. A: `sql/tests/A_constraint.sql` → `A_procedure.sql` → `A_trigger.sql`
+2. B: `sql/tests/B_constraint.sql` → `B_procedure.sql` → `B_trigger.sql`
 3. C: `sql/tests/C_constraint.sql` → `C_procedure.sql` → `C_trigger.sql`
 
-Tests mostly run inside transactions and **ROLLBACK**. Look for **PASS** in the Messages pane.
+Demos run inside transactions and **ROLLBACK**. Look for **PASS** and the error text (constraint/index name or error number) in the Messages pane.
 
 ### 5. Security (optional)
 

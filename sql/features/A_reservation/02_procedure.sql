@@ -840,3 +840,19 @@ GO
 
 PRINT N'02_procedure.sql: created dbo.usp_CreateBooking.';
 GO
+
+/*
+  DROP PROCEDURE above clears EXECUTE grants. Re-assert them when security
+  roles already exist so redeploying Member A after 02_grants.sql stays valid.
+*/
+IF DATABASE_PRINCIPAL_ID(N'rl_reservation_agent') IS NOT NULL
+BEGIN
+    GRANT EXECUTE ON dbo.usp_CreateBooking TO rl_reservation_agent;
+    GRANT EXECUTE ON TYPE::dbo.TicketLineType TO rl_reservation_agent;
+END;
+IF DATABASE_PRINCIPAL_ID(N'rl_ops_manager') IS NOT NULL
+BEGIN
+    GRANT EXECUTE ON dbo.usp_CreateBooking TO rl_ops_manager;
+    GRANT EXECUTE ON TYPE::dbo.TicketLineType TO rl_ops_manager;
+END;
+GO

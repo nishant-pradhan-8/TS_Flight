@@ -1,4 +1,16 @@
-# Stale — re-run sql/security/03_tests.sql after the lean cut (10 cases).
-# Expected PASS ids when green:
+# Captured from sql/security/03_tests.sql (tsi-mssql, post 02_grants).
+# Expected PASS ids:
 #   S_R01, S_A01, S_A05, S_A08, S_O01, S_O03, S_N04, S_N06, S_N08, S_Z01
-# Summary line should read: === SECURITY TESTS SUMMARY PASS=10 FAIL=0 ===
+# Summary line: === SECURITY TESTS SUMMARY PASS=10 FAIL=0 ===
+
+PASS S_R01 agent not db_owner expected=0 actual=0
+PASS S_A01 agent CreateBooking expected=success
+PASS S_A05 agent INSERT TICKET expected=229 actual=229
+PASS S_A08 agent CREATE TABLE expected=262 actual=262
+PASS S_O01 ops UPDATE SCHEDULED_FLIGHT_FARE expected=updated actual=updated
+PASS S_O03 ops UPDATE TICKET expected=229 actual=229
+PASS S_N04 analyst SELECT CUSTOMER.email expected=230 actual=230
+PASS S_N06 analyst EXEC CancelTicket expected=229 actual=229
+PASS S_N08 analyst SELECT vw_CreditEntryUsage expected=ok
+PASS S_Z01 row counts unchanged expected=match actual=match
+=== SECURITY TESTS SUMMARY PASS=10 FAIL=0 ===

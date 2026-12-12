@@ -1,45 +1,10 @@
 /*
-================================================================================
   Member B — 03_trigger.sql
-  Objects:
-    - dbo.trg_CREDIT_USAGE_validate (AFTER INSERT, UPDATE ON CREDIT_USAGE)
-    - dbo.trg_CANCELLATION_validate (AFTER INSERT, UPDATE ON CANCELLATION)
-
   Purpose:
     Primary: reject invalid CREDIT_USAGE rows (wrong method, wrong customer,
     outside validity window, overdraw, payment overrun).
     Secondary: reject inconsistent CANCELLATION rows (after departure, wrong
     24h credit/forfeit split, total ≠ ticket value).
-
-  Error codes:
-    CREDIT_USAGE 50250-50255:
-      50250 CREDIT_USAGE_NOT_CREDIT_METHOD
-      50251 CREDIT_USAGE_CUSTOMER_MISMATCH
-      50252 CREDIT_USAGE_BEFORE_ISSUE
-      50253 CREDIT_USAGE_AFTER_EXPIRY   (same predicate as R17_credit_after_expiry)
-      50254 CREDIT_USAGE_OVERDRAW      (same aggregate as R17_credit_overdraw)
-      50255 CREDIT_USAGE_PAYMENT_OVERRUN
-    CANCELLATION 50260-50262:
-      50260 CANCELLATION_AFTER_DEPARTURE
-      50261 CANCELLATION_24H_INCONSISTENT
-      50262 CANCELLATION_TOTAL_MISMATCH
-
-  Baseline notes:
-    - CANCELLATION sub-checks all return 0 rows → all included.
-    - CREDIT_USAGE before-issue / after-expiry / overdraw / customer / method
-      all return 0 rows after SC-058 date fix in 07a_scenarios.sql
-      (was: pay_date before issue_date on credit_entry_id=4 / payment_id=37).
-    - 08_verification.sql asserts R17_credit_before_issue alongside after_expiry.
-
-  How to explain in a presentation:
-    1. Set-based over inserted; UPDATE(col) skips irrelevant column changes.
-    2. Validity copies R17 predicates; overdraw is a grouped SUM check.
-    3. Earliest-expiry-first is procedure logic — not a trigger rule.
-    4. CANCELLATION 24h uses DATEADD(HOUR,24) identical to usp_CancelTicket.
-    5. Never UPDATE CREDIT_USAGE / CANCELLATION inside their own triggers.
-
-  Tests: sql/tests/B_trigger.sql
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

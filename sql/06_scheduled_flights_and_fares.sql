@@ -5,14 +5,6 @@
     (a) all of calendar year 2025
     (b) 2026-01-01 .. 2026-11-24 (past relative to as-of)
     (c) 2026-12-01 .. 2027-12-31 (future demos)
-  Algorithm:
-    - Each flight flies on a fixed weekday pattern derived from flight_id.
-    - Frequency is unequal by airline (airline_id 1 most frequent … 5 least).
-    - Aircraft chosen from the same airline via modular assignment + hour offset
-      so the same aircraft is never double-booked at overlapping times.
-    - Fares: one row per class the aircraft has; First > Business > Economy;
-      base rises with route duration.
-  All timestamps use +08:00.
 ================================================================================
 */
 USE TSI_DB;

@@ -165,3 +165,12 @@
 | `TICKET` | `UQ_TICKET_booking_passenger_segment` |
 | `TRAVEL_CLASS` | `UQ_TRAVEL_CLASS_class_name` |
 | `TRIP_TYPE` | `UQ_TRIP_TYPE_trip_type_name` |
+
+---
+
+### Filtered Unique Indexes
+
+| Table | Index Name | Filter |
+| --- | --- | --- |
+| `TICKET` | `UQ_TICKET_lap_adult_ticket_id` | `([lap_adult_ticket_id] IS NOT NULL)` |
+| `TICKET` | `UQ_TICKET_passenger_flight_active` | `([status_code]<>CONVERT([varchar](12),'CANCELLED'))` |

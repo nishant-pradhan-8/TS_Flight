@@ -3,9 +3,6 @@
   TSI_DB — security/03_tests.sql
   Permission tests via EXECUTE AS USER … REVERT inside TRY/CATCH.
   Each mutating test uses a transaction that is rolled back.
-  Prints one line per test: PASS|FAIL <id> <description> expected=<...> actual=<...>
-  Error numbers: 229 object permission denied, 230 column permission denied,
-                 262 statement permission denied.
 ================================================================================
 */
 USE TSI_DB;

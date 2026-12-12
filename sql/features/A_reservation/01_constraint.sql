@@ -1,30 +1,8 @@
 /*
-================================================================================
   Member A — 01_constraint.sql
-  Object: UQ_TICKET_passenger_flight_active (filtered unique index on TICKET)
-
   Purpose:
     Prevent a passenger from holding two non-cancelled tickets on the same
     scheduled flight (double booking).
-
-  Business rules enforced:
-    - At most one TICKET row per (passenger_id, scheduled_flight_id) where
-      status_code <> 'CANCELLED'.
-    - After cancellation, the same passenger may be re-booked on that flight.
-
-  Parameters: n/a (DDL)
-
-  Error codes: enforced by SQL Server unique-index violation (2601/2627), not THROW.
-
-  How to explain in a presentation:
-    1. Active tickets exclude CANCELLED only (CONFIRMED and RESCHEDULED both count).
-    2. A filtered unique index is cheaper than a trigger for this invariant.
-    3. Baseline was proven empty of violations before CREATE INDEX.
-    4. Re-booking after cancel works because CANCELLED rows fall outside the filter.
-    5. Complements usp_CreateBooking and trg_TICKET_guard (defence in depth).
-
-  Tests: sql/tests/A_constraint.sql (A_C01, A_C02)
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

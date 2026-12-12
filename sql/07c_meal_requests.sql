@@ -1,15 +1,8 @@
 /*
-================================================================================
   TSI_DB — 07c_meal_requests.sql
   Re-runnable patch: rewrite TICKET.meal_id for bulk bookings only (booking_ref
   LIKE 'BK%'). Scenario bookings (SC-%) are snapshotted and left untouched.
   No schema changes; no other columns/tables updated.
-
-  Deterministic: hash arithmetic on ticket_id (no NEWID / unseeded RAND).
-  R10: meal must be on the ticket's CURRENT flight; child meals only ages 2–11
-  (age as of original_departure_dt); infants (<2) get NULL; if no eligible meal
-  is offered, meal_id stays NULL.
-================================================================================
 */
 USE TSI_DB;
 GO

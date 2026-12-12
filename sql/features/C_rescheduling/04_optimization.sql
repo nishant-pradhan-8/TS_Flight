@@ -1,44 +1,9 @@
 /*
-================================================================================
   Member C — 04_optimization.sql
-  Object (dbo — recommendation from measured perf scale):
-    IX_TICKET_reporting_row — covering nonclustered rowstore on analytic columns
-    (NCCI_TICKET_reporting was measured and REJECTED at ~2M rows: slower overall
-     on wide cold aggregates than BASE and than this rowstore cover)
-
   Purpose:
     Speed wide TICKET analytics (revenue by airline/class/age, Q1.5-style
     monthly revenue/load, Q3.4-style UM rollup) with a covering rowstore index.
     Not for narrow lookups (Member A's IX_TICKET_flight_class_status_cov).
-
-  Columns (NCCI / rowstore INCLUDE set):
-    booking_id, passenger_id, scheduled_flight_id, class_code,
-    age_category_code, status_code, um_service_booked, fare_paid,
-    um_fee_charged, extra_baggage_charge, original_departure_dt
-    (+ occupies_seat / infant_seating for Q1.5 load factor on rowstore)
-
-  occupies_seat:
-    Persisted computed — NOT allowed in columnstore (error 35307). Excluded
-    from NCCI. Allowed as rowstore INCLUDE (Member A pattern).
-
-  Scale protocol (schema perf only — dbo data untouched during measure):
-    1. Build perf.TICKET as a clustered mirror of dbo.TICKET with baseline
-       NCIs + Member A's IX_TICKET_flight_class_status_cov.
-    2. Load ~2M rows deterministically (copies of dbo rows; business FKs kept
-       so joins to dbo dims still work). Unique business indexes omitted on
-       purpose (duplicate keys across copies).
-    3. Measure BASE → NCCI → ROWSTORE covering on the SAME table.
-       Wide: custom airline/class/age revenue; Q1.5-style; Q3.4-style.
-       Narrow: one (scheduled_flight_id, class, status) seat count.
-       Cold (dropcleanbuffers) and warm; median of 5; STATISTICS IO;
-       plan note batch vs row.
-       Write: 5,000 fare_paid no-op UPDATEs + rollback (1 discard + median of 5)
-       per phase — reporting indexes include fare_paid so each update maintains them.
-    4. Recommend and apply one dbo strategy; drop schema perf.
-       Also re-measure write overhead on dbo.TICKET BASE vs applied index.
-
-  Evidence: sql/evidence/C_rescheduling/
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

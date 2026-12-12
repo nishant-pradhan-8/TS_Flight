@@ -1,9 +1,6 @@
 /*
-================================================================================
   TSI_DB — student3_queries.sql
   Assignment queries Q3.1 – Q3.5 (read-only SELECTs only).
-  Project as-of date: 2026-11-24. Currency: SGD.
-================================================================================
 */
 USE TSI_DB;
 GO
@@ -12,34 +9,11 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-/*==============================================================================
+/*
   Q3.1 — Journey date, booked seats and class for a passenger
   Requirement: Show the journey date, number of booked seats, and class name
     for a given passenger.
-  Interpretation: One row per ticket of @passenger_id. Journey date = travel
-    date (SCHEDULED_FLIGHT.departure_dt of the ticket's current
-    scheduled_flight_id). Booked seats = count of seat-occupying travelling
-    tickets (occupies_seat = 1, status_code <> 'CANCELLED') in the SAME booking
-    on the SAME scheduled flight. If the passenger's own ticket is CANCELLED,
-    booked_seats is forced to 0 for that row. Also return occupies_seat so a
-    lap-infant row is visible when present.
-  Parameters (verified):
-    @passenger_id = 4251
-    -- 8 bookings, classes E/B/F, multi-pax bookings, and CANCELLED rows
-  How to explain this query:
-    1. Restrict TICKET to the parameter passenger; join BOOKING, SCHEDULED_FLIGHT
-       and TRAVEL_CLASS for ref, travel date and class name.
-    2. A correlated COUNT tallies other (and own) seat-holding travelling tickets
-       that share booking_id + scheduled_flight_id.
-    3. CASE forces booked_seats = 0 when this ticket is CANCELLED, matching the
-       "cancelled ticket shows 0" reading of the brief.
-    4. occupies_seat exposes lap infants (0) vs seated passengers (1).
-    5. ORDER BY journey date, then ticket_id keeps the listing deterministic.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=11, elapsed=2 ms, logical reads=189
-    (TICKET 123 + BOOKING 22 + TRAVEL_CLASS 22 + SCHEDULED_FLIGHT 22)
-    Cross-check: PASS (LEFT JOIN aggregate formulation matched all 11 rows)
-==============================================================================*/
+*/
 DECLARE @passenger_id INT = 4251;
 
 SET STATISTICS IO ON;
@@ -79,9 +53,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q3.1 cross-check (derived table seat count + CASE, no correlated subquery)
-------------------------------------------------------------------------------*/
+/* Q3.1 cross-check (derived table seat count + CASE, no correlated subquery) */
 DECLARE @passenger_id INT = 4251;
 
 SELECT
@@ -131,30 +103,10 @@ ORDER BY
     main.ticket_id;
 GO
 
-
-/*==============================================================================
+/*
   Q3.2 — Meals not requested by any passenger
   Requirement: Show the names of meals not requested by any passenger.
-  Interpretation: A meal is "requested" if any TICKET.meal_id points at it,
-    including CANCELLED tickets (a request still counts). Return meal_id and
-    meal_name for meals with zero such tickets, using NOT EXISTS.
-  Parameters: none (full meal catalogue).
-  Why NOT EXISTS (not NOT IN): TICKET.meal_id is nullable. NOT IN (subquery)
-    that returns any NULL evaluates UNKNOWN for every outer row, so the outer
-    query can return zero rows. NOT EXISTS / LEFT JOIN ... IS NULL ignore NULL
-    meal_id values safely.
-  How to explain this query:
-    1. Walk every MEAL row.
-    2. NOT EXISTS looks for any ticket whose meal_id equals that meal.
-    3. Cancelled tickets still count as a historical request.
-    4. Only unused catalogue meals remain (synthetic "Unused … Sampler" rows).
-    5. Deterministic ORDER BY meal_name.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=2, elapsed=15 ms, logical reads=1920
-    (TICKET 1918 + MEAL 2)
-    Cross-check: PASS (LEFT JOIN … IS NULL returned the same 2 meals;
-    request_count cross-check shows 0 for those two and >0 for all others)
-==============================================================================*/
+*/
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
@@ -174,9 +126,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q3.2 cross-check (LEFT JOIN … IS NULL) + request counts for every meal
-------------------------------------------------------------------------------*/
+/* Q3.2 cross-check (LEFT JOIN … IS NULL) + request counts for every meal */
 SELECT
     m.meal_id,
     m.meal_name,
@@ -203,37 +153,11 @@ ORDER BY
     m.meal_name;
 GO
 
-
-/*==============================================================================
+/*
   Q3.3 — Multi-city passengers for an airline on a date
   Requirement: Show the details of passengers booked through a specified
     airline in a given date for multi-city flights.
-  Interpretation (travel-date, preferred): BOOKING.trip_type_code = 'MC' on
-    @airline_code, with at least one travelling ticket (status <> 'CANCELLED')
-    whose travel date (current SF.departure_dt) equals @journey_date. One row
-    per (passenger, booking). Route chain = STRING_AGG of airport codes from a
-    de-duplicated segment list (origin of each segment in segment_no order,
-    then the final segment's destination). segment_count = distinct segments.
-  Alternative interpretation (not used): filter on BOOKING.booking_datetime
-    date instead of travel date — switch if the lecturer prefers booking date.
-  Parameters (verified):
-    @airline_code  = 'CSK'
-    @journey_date  = '2025-04-24'  -- 132 passenger/booking rows
-  How to explain this query:
-    1. Keep MC bookings for the airline that have a travelling ticket on the
-       journey date (EXISTS filter).
-    2. Join passenger demographics and AGE_CATEGORY for the snapshot label.
-    3. Build route_chain from distinct (booking, segment_no, airports) so
-       multi-pax bookings do not duplicate airports in STRING_AGG.
-    4. Each passenger appears once per booking even if several segments fall
-       on the filter date.
-    5. ORDER BY booking_ref, passenger_id is deterministic.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=132, elapsed=27 ms, logical reads=11239
-    (TICKET 5082 + SCHEDULED_FLIGHT 1740 + BOOKING 1443 + FLIGHT 1160
-     + AIRLINE 792 + Worktable 494 + PASSENGER 264 + AGE_CATEGORY 264)
-    Cross-check: PASS (distinct passenger/booking key count = 132)
-==============================================================================*/
+*/
 DECLARE @airline_code VARCHAR(3) = 'CSK';
 DECLARE @journey_date DATE = '2025-04-24';
 
@@ -329,9 +253,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q3.3 cross-check (COUNT of distinct passenger/booking keys on travel date)
-------------------------------------------------------------------------------*/
+/* Q3.3 cross-check (COUNT of distinct passenger/booking keys on travel date) */
 DECLARE @airline_code VARCHAR(3) = 'CSK';
 DECLARE @journey_date DATE = '2025-04-24';
 
@@ -354,36 +276,12 @@ FROM (
 ) AS keys;
 GO
 
-
-/*==============================================================================
+/*
   Q3.4 — Unaccompanied passengers in 2025 per airline, with rollup
   Requirement: For each airline, the total number of unaccompanied passengers
     travelling in year 2025. Detailed breakup and summary per airline plus an
     overall summary.
-  Interpretation: Count travelling tickets (status <> 'CANCELLED') with
-    um_service_booked = 1 whose travel date year is 2025. age_band is computed
-    from passenger age at original_departure_dt: '7-12 (mandatory UM)' or
-    '13-16 (optional UM)'. GROUP BY ROLLUP(airline_name, age_band). LEFT JOIN
-    from AIRLINE so all 5 airlines appear (including carriers that do not offer
-    UM / have zero). GROUPING() supplies readable subtotal labels.
-  Parameters: none (fixed year 2025 via DECLARE for clarity).
-  How to explain this query:
-    1. Derive UM travelling tickets in 2025 with age_band from DOB vs original
-       departure (same age formula used elsewhere in the project).
-    2. LEFT JOIN that set from AIRLINE so EQW/HBJ (no UM) still appear.
-    3. COUNT(ticket_id) yields 0 for airlines with no matching tickets.
-    4. ROLLUP adds per-airline subtotals and one grand total; GROUPING()
-       replaces NULL labels with 'All age bands' / 'All airlines' / 'Total'.
-    5. Grand total must match a plain COUNT of the same UM ticket set.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=11, elapsed=22 ms, logical reads=2185
-    (TICKET 936 + SCHEDULED_FLIGHT 294 + Worktable 245 + AIRLINE 238
-     + BOOKING 236 + PASSENGER 236)
-    Cross-check: PASS (plain COUNT of travelling UM tickets in 2025 = 118
-    matches ROLLUP grand total)
-  Data note: synthetic load has 7-12 UM in 2025 only; no 13-16 UM travel-date
-    rows in 2025 (one optional-UM ticket exists in 2026).
-==============================================================================*/
+*/
 DECLARE @travel_year INT = 2025;
 
 SET STATISTICS IO ON;
@@ -456,9 +354,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q3.4 cross-check (plain COUNT of travelling UM tickets in travel-year 2025)
-------------------------------------------------------------------------------*/
+/* Q3.4 cross-check (plain COUNT of travelling UM tickets in travel-year 2025) */
 DECLARE @travel_year INT = 2025;
 
 SELECT COUNT(*) AS plain_um_2025_count
@@ -472,42 +368,12 @@ WHERE t.um_service_booked = 1
   AND YEAR(CAST(sf.departure_dt AS DATE)) = @travel_year;
 GO
 
-
-/*==============================================================================
+/*
   Q3.5 — Outstanding credit liability and expiry forecast (additional query)
   Requirement (self-defined): Report remaining credit liability by expiry
     bucket, rank top customers by live remaining credit, and show forfeited
     cancellation value by airline for context.
-  Business value: Quantifies cash-flow exposure from unused travel credit and
-    highlights buckets nearing expiry so the airline can nudge customers to
-    rebook before credit is forfeited; forfeited totals show revenue already
-    retained from unused cancellations.
-  Interpretation:
-    - @as_of = 2026-11-24 (never GETDATE()).
-    - remaining = amount_issued - ISNULL(SUM(amount_applied), 0).
-    - Buckets (entries with remaining > 0): Expired unused; expires within 30
-      days; 31-90; 91-180; over 180 days. ROLLUP for a Total row. Live-liability
-      share uses a window over unexpired remaining only (expired share = 0).
-    - Top 10 customers by SUM of live (unexpired) remaining; nearest expiry.
-    - Second result set: SUM(CANCELLATION.forfeited_amount) by airline.
-  Parameters (verified):
-    @as_of = '2026-11-24'
-  How to explain this query:
-    1. CTE aggregates usage per credit entry (LEFT JOIN → 0 if unused).
-    2. Bucket labels come from expiry vs @as_of; only positive remaining counts.
-    3. ROLLUP + GROUPING() produces bucket detail and a Total row; the window
-       divides each bucket's live amount by total live liability.
-    4. A second CTE ranks customers with ROW_NUMBER on live remaining.
-    5. Forfeited amounts by airline are a separate result set for context.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    bucket rows=6, elapsed=26 ms, logical reads=40
-    (CREDIT_ENTRY 36 + CREDIT_USAGE 4)
-    top-10 rows=10, elapsed=9 ms, logical reads=26
-    forfeit rows=5, elapsed=37 ms, logical reads=344
-    Cross-check: PASS (independent remaining SUM: expired 403605.70,
-    live liability 311287.97, positive entries 3368; top customer_id 198
-    live_remaining 34160.01)
-==============================================================================*/
+*/
 DECLARE @as_of DATE = '2026-11-24';
 
 SET STATISTICS IO ON;
@@ -673,9 +539,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q3.5 cross-check (independent remaining SUM + live liability; top-1 customer)
-------------------------------------------------------------------------------*/
+/* Q3.5 cross-check (independent remaining SUM + live liability; top-1 customer) */
 DECLARE @as_of DATE = '2026-11-24';
 
 SELECT

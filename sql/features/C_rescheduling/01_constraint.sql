@@ -1,39 +1,8 @@
 /*
-================================================================================
   Member C — 01_constraint.sql
-  Object: CK_SCHEDULED_FLIGHT_block_time WITH CHECK on SCHEDULED_FLIGHT
-
   Purpose:
     Bound flight block time (arrival − departure) to a realistic range so meal
     service levels and same-route reschedule matching stay meaningful.
-
-  DESIGN ASSUMPTION (case study gives no limits):
-    Profiled DATEDIFF(MINUTE, departure_dt, arrival_dt) over SCHEDULED_FLIGHT:
-      min = 70, max = 780, avg ≈ 279 minutes (baseline data-baseline-v2).
-    We chose CHECK (block_minutes BETWEEN 30 AND 1200):
-      - Lower 30: below any loaded flight and below sensible commercial block;
-        rejects accidental 10-minute “hops” that would break meal-service bands
-        (REFRESHMENT 0–120, SINGLE_MEAL 120–300, MULTI_MEAL 300+).
-      - Upper 1200 (20 h): above the longest loaded flight (780) with margin;
-        rejects 25 h blocks that cannot be same-route reschedule peers of a
-        normal sector and would distort duration-based meal offering.
-
-  Business rules enforced:
-    - Every SCHEDULED_FLIGHT row must satisfy 30 ≤ block minutes ≤ 1200.
-
-  Parameters: n/a (DDL)
-
-  Error codes: enforced by SQL Server check violation (547), not THROW.
-
-  How to explain in a presentation:
-    1. Case study never states min/max block time — these are OUR bounds.
-    2. Profiled the table first; every baseline row fits 30–1200 with margin.
-    3. Meal service level bands depend on duration; nonsense blocks break them.
-    4. Same-route reschedule assumes comparable sectors, not 10 min or 25 h.
-    5. WITH CHECK validates existing rows at CREATE time.
-
-  Tests: sql/tests/C_constraint.sql (C_C01–C_C04)
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

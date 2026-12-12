@@ -1,8 +1,6 @@
 /*
-================================================================================
   TSI_DB — 08_verification.sql
   Read-only checks (plus rolled-back negative DDL tests). Each check prints PASS/FAIL.
-================================================================================
 */
 USE TSI_DB;
 GO

@@ -1,69 +1,10 @@
 /*
-================================================================================
   Member C — 02_procedure.sql
-  Object: dbo.usp_RescheduleTicket
-
   Purpose:
     Reschedule one active ticket to another scheduled flight on the same airline
     and route, charging policy fee + fare difference. If request is < 24 hours
     before current departure, do not reschedule — call usp_CancelTicket (forfeit)
     and return outcome FORFEITED_AS_CANCELLATION.
-
-  Business rules enforced:
-    - Ticket active (CONFIRMED/RESCHEDULED); current departure after request
-    - < 24h before departure → cancel/forfeit path (exactly 24h → reschedule)
-    - New flight ≠ current; same booking airline; same origin & destination
-    - Fare row for ticket class; seat available for seat-occupying tickets
-      (UPDLOCK, HOLDLOCK on SCHEDULED_FLIGHT_FARE)
-    - New departure after request and within 1 year of original_departure_dt
-    - Gap rule vs passenger's other active tickets (exclude this ticket)
-    - Child ≤12 without UM keeps accompanying adult on same flight; adult must
-      not leave such a child behind without one
-    - Lap infant cannot be rescheduled alone; adult with active lap infant moves
-      infant too (own RESCHEDULE_LOG + fee each)
-    - Payment method CARD or CASH only (reject CREDIT_ACCOUNT)
-    - Fare difference = ROUND((new_base-old_base)*pct, 2) when new>old else 0;
-      pct matches booking fare: ADT 100%, CHD child%, SNR senior%,
-      INF LAP infant_lap%, INF SEAT child% (07b used ELSE 1.0 for INF — corrected)
-    - One UPDATE of scheduled_flight_id, status_code, meal_id (A's guard)
-
-  Parameters:
-    @ticket_id INT
-    @new_scheduled_flight_id INT
-    @payment_method_code VARCHAR(15) = 'CARD'
-    @RequestDateTime DATETIMEOFFSET(0) = NULL  -- ISNULL(..., SYSDATETIMEOFFSET())
-
-  Result set (one row):
-    ticket_id, outcome ('RESCHEDULED'|'FORFEITED_AS_CANCELLATION'),
-    old_scheduled_flight_id, new_scheduled_flight_id,
-    reschedule_fee, fare_difference_charged, total_charged, meal_cleared
-
-  Error codes (50301+):
-    50301 TICKET_NOT_FOUND
-    50302 TICKET_NOT_ACTIVE
-    50303 DEPARTURE_NOT_AFTER_REQUEST
-    50304 PAYMENT_METHOD_INVALID
-    50305 SAME_FLIGHT
-    50306 NEW_FLIGHT_NOT_FOUND
-    50307 ROUTE_OR_AIRLINE_MISMATCH
-    50308 NO_FARE_FOR_CLASS
-    50309 NEW_DEPARTURE_NOT_AFTER_REQUEST
-    50310 OUTSIDE_ONE_YEAR_WINDOW
-    50311 SEAT_CAPACITY
-    50312 GAP_RULE
-    50313 LAP_INFANT_ALONE
-    50314 CHILD_UNACCOMPANIED
-    50315 ADULT_LEAVES_CHILD
-
-  How to explain in a presentation:
-    1. 24h gate first: short-notice → cancel/forfeit, never a partial reschedule.
-    2. Lock the new (flight, class) fare row before counting seats.
-    3. Fare difference matches the bulk loader (base_adult delta × age %, floor 0).
-    4. Log + payment then one ticket UPDATE so trg_TICKET_guard sees a consistent row.
-    5. Lap infant rides with the adult; each ticket gets its own fee/log row.
-
-  Tests: sql/tests/C_procedure.sql
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

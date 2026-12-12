@@ -1,26 +1,9 @@
 /*
-================================================================================
   Member A — 04_optimization.sql
-  Object: IX_TICKET_flight_class_status_cov
-
   Purpose:
     Covering index for availability counts and capacity checks used by
     usp_CreateBooking and trg_TICKET_guard:
-      (scheduled_flight_id, class_code, status_code) INCLUDE (occupies_seat)
-
-  Business rules enforced: n/a (performance only)
-
-  How to explain in a presentation:
-    1. Availability/capacity repeatedly filter TICKET by flight+class+status and
-       need occupies_seat — without a covering index SQL Server does key lookups.
-    2. We measure BEFORE, create the index, measure AFTER (median of 5 timed runs).
-    3. Also measure write overhead (5,000 insert/rollback) and index size.
-    4. If baseline gain is noise, repeat on a synthetic perf schema copy.
-    5. Persisted computed INCLUDE is attempted first; fallback documented below.
-
-  Evidence: sql/evidence/A_reservation/
-  Tests: timed inside this script (not unit PASS/FAIL tests)
-================================================================================
+    (scheduled_flight_id, class_code, status_code) INCLUDE (occupies_seat)
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

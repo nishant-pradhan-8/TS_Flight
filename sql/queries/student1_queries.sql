@@ -1,9 +1,6 @@
 /*
-================================================================================
   TSI_DB — student1_queries.sql
   Assignment queries Q1.1 – Q1.5 (read-only SELECTs only).
-  Project as-of date: 2026-11-24. Currency: SGD.
-================================================================================
 */
 USE TSI_DB;
 GO
@@ -12,37 +9,12 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-/*==============================================================================
+/*
   Q1.1 — Expected revenue per class and per aircraft
   Requirement: Show aircraft code, class code, and expected revenue for each
     class code, along with the total revenue of each aircraft for a given
     airline in a single journey.
-  Interpretation: A "single journey" = one SCHEDULED_FLIGHT. Expected revenue
-    of a class on that journey = AIRCRAFT_CLASS_CAPACITY.seat_capacity
-    × SCHEDULED_FLIGHT_FARE.base_adult_fare (full capacity at adult base fare).
-    Filter to one airline and one departure date. Keep journeys separate when
-    the same aircraft appears more than once. Include only classes that have
-    both capacity and a fare. ROLLUP produces class detail, per-journey
-    (aircraft) totals, and an airline grand total.
-  Parameters (verified):
-    @airline_code = 'MDA'
-    @journey_date = '2025-01-01'  -- MDA112 on MDA-B787 with F/B/E
-  How to explain this query:
-    1. Restrict SCHEDULED_FLIGHT to the airline's flights departing on @journey_date.
-    2. Join capacity and fare on (aircraft_code, class_code) / scheduled_flight_id
-       so only classes with both seat capacity and a published fare remain.
-    3. expected_revenue = seat_capacity × base_adult_fare (potential, not booked).
-    4. ROLLUP on the journey composite then class_code yields detail rows, one
-       total per journey/aircraft, and one airline grand total; GROUPING()
-       replaces NULL labels with readable text.
-    5. Data note: generation schedules at most one SF per airline per calendar
-       day, so the sample date shows a single clear journey.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=5, elapsed=13 ms, logical reads=54
-    (AIRLINE 10 + AIRCRAFT_CLASS_CAPACITY 10 + FLIGHT 10
-     + SCHEDULED_FLIGHT_FARE 6 + SCHEDULED_FLIGHT 18)
-    Cross-check: PASS (independent SUM of capacity×fare = 30598.12 matched ROLLUP)
-==============================================================================*/
+*/
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 DECLARE @journey_date DATE = '2025-01-01';
 
@@ -101,10 +73,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q1.1 cross-check (independent formulation — no ROLLUP)
-  Expect: class rows match; SUM of class expected_revenue = journey total.
-------------------------------------------------------------------------------*/
+/* Q1.1 cross-check (independent formulation — no ROLLUP) */
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 DECLARE @journey_date DATE = '2025-01-01';
 
@@ -145,32 +114,11 @@ WHERE al.airline_code = @airline_code
   AND CAST(sf.departure_dt AS DATE) = @journey_date;
 GO
 
-
-
-/*==============================================================================
+/*
   Q1.2 — Passenger numbers with reservation status description
   Requirement: Show all passenger numbers with their corresponding descriptions
     of reservation status for a specific airline.
-  Interpretation: One row per distinct (passenger_id, status_code) for tickets
-    booked with the airline (TICKET → BOOKING.airline_id → AIRLINE), joined to
-    RESERVATION_STATUS for the description. Include passenger name and the
-    number of tickets in that status. No TOP truncation.
-  Parameters (verified):
-    @airline_code = 'MDA'  -- yields thousands of passenger/status rows
-  How to explain this query:
-    1. Tickets are scoped to the airline via BOOKING.airline_id (one airline
-       per booking).
-    2. Join PASSENGER for the name and RESERVATION_STATUS for the description.
-    3. GROUP BY passenger + status so a passenger with both CONFIRMED and
-       CANCELLED tickets appears on two rows.
-    4. ticket_count is the number of tickets for that passenger in that status.
-    5. Ordered by passenger_id, status_code for a deterministic listing.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=7993, elapsed=80 ms, logical reads=1082
-    (PASSENGER 129 + TICKET 936 + BOOKING 13 + AIRLINE 2
-     + RESERVATION_STATUS 2)
-    Cross-check: PASS (COUNT of grouped keys via subquery = 7993)
-==============================================================================*/
+*/
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 
 SET STATISTICS IO ON;
@@ -224,36 +172,12 @@ FROM (
 ) AS keys;
 GO
 
-
-/*==============================================================================
+/*
   Q1.3 — Airline most frequently travelled for a route
   Requirement: Show the name of the airline that has been most frequently
     travelled through by the passengers for specified source and destination
     in a given range of dates.
-  Interpretation: Count travelling tickets (status_code <> 'CANCELLED') whose
-    CURRENT scheduled flight departs in [@date_from, @date_to] on the given
-    origin→destination route. Airline comes from the flight (FLIGHT.airline_id).
-    Return the airline(s) with the highest count; ties via TOP (1) WITH TIES.
-    Supporting SELECT shows the full RANK of all airlines on that route.
-  Parameters (verified — route served by 3 airlines):
-    @origin_airport      = 'SIN'
-    @destination_airport = 'KUL'
-    @date_from           = '2025-01-01'
-    @date_to             = '2025-12-31'
-    Expected ranking: MDA (856) > CSK (702) > HBJ (579)
-  How to explain this query:
-    1. Travel date = SCHEDULED_FLIGHT.departure_dt of the ticket's current SF.
-    2. Filter travelling tickets on the route and date window.
-    3. Aggregate ticket counts per airline; TOP 1 WITH TIES keeps joint winners.
-    4. Supporting query uses RANK() OVER (ORDER BY ticket_count DESC) so the
-       winner can be justified against every competitor on the route.
-    5. SIN→KUL in 2025 is served by MDA, CSK and HBJ (clear multi-carrier case).
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    winner rows=1, elapsed=10 ms, logical reads=7044
-    (TICKET 7029 + SCHEDULED_FLIGHT 7 + AIRLINE 6 + FLIGHT 2)
-    ranking rows=3, elapsed=7 ms, logical reads=7044 (same shape)
-    Cross-check: PASS (MAX-filter subquery also returns MDA / 856)
-==============================================================================*/
+*/
 DECLARE @origin_airport CHAR(3) = 'SIN';
 DECLARE @destination_airport CHAR(3) = 'KUL';
 DECLARE @date_from DATE = '2025-01-01';
@@ -311,9 +235,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q1.3 cross-check (subquery aggregation then MAX filter)
-------------------------------------------------------------------------------*/
+/* Q1.3 cross-check (subquery aggregation then MAX filter) */
 DECLARE @origin_airport CHAR(3) = 'SIN';
 DECLARE @destination_airport CHAR(3) = 'KUL';
 DECLARE @date_from DATE = '2025-01-01';
@@ -346,36 +268,14 @@ WHERE pa.travelling_ticket_count = (SELECT MAX(travelling_ticket_count) FROM per
 ORDER BY pa.airline_code;
 GO
 
-
-/*==============================================================================
+/*
   Q1.4 — Age-category counts for a specified flight, 2025
   Requirement: For each age category, the total number of infants, children,
     adults and seniors travelling through a specified flight in a single
     journey operated by a specified airline in year 2025. The result should
     contain both a detailed breakup and a summary for the categories along
     with an overall summary.
-  Interpretation: Count travelling tickets on all 2025 scheduled instances of
-    (@airline_code, @flight_number). Travel month = MONTH(SF.departure_dt).
-    Build a full month × AGE_CATEGORY grid (CROSS JOIN) so zero counts appear,
-    then GROUP BY CUBE(month, age category) for: month×category detail,
-    category totals across the year, month totals, and overall total.
-    Subtotal labels via GROUPING_ID.
-  Parameters (verified — all four categories present in 2025):
-    @airline_code  = 'MDA'
-    @flight_number = 'MDA112'
-  How to explain this query:
-    1. Restrict to travelling tickets on the named flight's 2025 departures.
-    2. Pre-aggregate counts by month and age_category_code.
-    3. CROSS JOIN months 1–12 with AGE_CATEGORY, LEFT JOIN counts → zeros kept.
-    4. CUBE expands to detail, category-year totals, month totals, and grand
-       total; GROUPING_ID drives readable row_type / labels.
-    5. MDA112 was chosen because it carries INF/CHD/ADT/SNR in 2025.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=65, elapsed=17 ms, logical reads=2993
-    (Worktable 101 + AGE_CATEGORY 2 + TICKET 2884 + SCHEDULED_FLIGHT 2
-     + FLIGHT 2 + AIRLINE 2)
-    Cross-check: PASS (ADT 639, CHD 92, INF 23, SNR 132; overall 886)
-==============================================================================*/
+*/
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 DECLARE @flight_number VARCHAR(8) = 'MDA112';
 
@@ -452,9 +352,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q1.4 cross-check (manual category totals vs CUBE category subtotals)
-------------------------------------------------------------------------------*/
+/* Q1.4 cross-check (manual category totals vs CUBE category subtotals) */
 DECLARE @airline_code VARCHAR(3) = 'MDA';
 DECLARE @flight_number VARCHAR(8) = 'MDA112';
 
@@ -489,45 +387,14 @@ WHERE t.status_code <> N'CANCELLED'
   AND YEAR(sf.departure_dt) = 2025;
 GO
 
-
-/*==============================================================================
+/*
   Q1.5 — Realised vs expected revenue and load factor per airline per month, 2025
   Business value: Revenue-management view comparing potential (full-capacity
     adult-fare) revenue with money actually collected from travelling tickets,
     plus seat load factor. Window metrics show who leads each month (RANK),
     month-on-month realised change (LAG), and year-to-date realised (running
     SUM) so commercial teams can spot underperforming airline-months.
-  Interpretation:
-    - expected_revenue = Σ (seat_capacity × base_adult_fare) over each airline's
-      2025 scheduled flights and classes.
-    - realised_revenue = Σ (fare_paid + um_fee_charged + extra_baggage_charge)
-      for travelling tickets on those flights (status <> CANCELLED).
-    - load_factor = seat-occupying travelling tickets / total seat capacity of
-      the airline's 2025 flights that month (lap infants excluded via
-      occupies_seat = 0).
-    Expected and realised are aggregated in separate CTEs keyed by
-    (airline_id, year_month) so joins cannot fan out / double-count.
-  Parameters: none (full 2025). Optional filter could be added later.
-  How to explain this query:
-    1. CTE expected: one row per SF×class → sum capacity×fare and capacity by
-       airline-month (no ticket join, so no fan-out).
-    2. CTE realised: travelling tickets only → sum charges and seat-occupying
-       pax by airline-month (no capacity join).
-    3. FULL OUTER JOIN on airline-month covers months with flights but no
-       tickets (or vice versa).
-    4. RANK() ranks airlines within each month by realised revenue; LAG()
-       shows MoM realised change per airline; SUM() OVER gives YTD realised.
-    5. Cross-check compares CTE sums to independent single-aggregate queries.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=60, elapsed=112 ms, logical reads=1144
-    (SCHEDULED_FLIGHT_FARE 23 + SCHEDULED_FLIGHT 177 + FLIGHT 4
-     + AIRCRAFT_CLASS_CAPACITY 2 + TICKET 936 + AIRLINE 2)
-    Cross-check: PASS
-      expected 37,820,240.14 / realised 9,315,217.28 /
-      capacity 173,382 / seats 44,888 matched independent aggregates;
-      naive ticket×class join = 102,991 rows vs 45,769 travelling tickets
-      (fan-out avoided by separate CTEs)
-==============================================================================*/
+*/
 
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
@@ -630,17 +497,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-
-
-
-
-/*------------------------------------------------------------------------------
-  Q1.5 cross-check
-  1) Independent expected / realised / capacity / seats totals for 2025.
-  2) Fan-out probe: ticket×capacity join row count must exceed ticket count
-     if naively joined — we avoid that by separate CTEs; compare CTE sums to
-     the independent aggregates.
-------------------------------------------------------------------------------*/
+/* Q1.5 cross-check */
 SELECT
     CAST(SUM(CAST(acc.seat_capacity AS DECIMAL(14, 2)) * sff.base_adult_fare)
          AS DECIMAL(16, 2)) AS expected_revenue_2025_check,

@@ -1,7 +1,0 @@
-min_block_min max_block_min avg_block_min                            scheduled_flight_rows
-------------- ------------- ---------------------------------------- ---------------------
-           70           780                               279.041916                  3173
-
-(1 rows affected)
-01_constraint.sql: baseline OK — all rows within 30–1200 minute block time.
-01_constraint.sql: created CK_SCHEDULED_FLIGHT_block_time (30–1200 minutes).

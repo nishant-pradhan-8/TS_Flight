@@ -1,6 +1,0 @@
-PASS B_C01 valid 9-char alnum expected=accepted actual=accepted
-PASS B_C02 valid hyphen 11-char expected=accepted actual=accepted
-PASS B_C03 too short rejected expected=547 actual=547
-PASS B_C04 too long rejected expected=547 actual=547
-PASS B_C05 lowercase rejected expected=547 actual=547
-PASS B_C06 symbols/blank rejected expected=547/547 actual=547/547

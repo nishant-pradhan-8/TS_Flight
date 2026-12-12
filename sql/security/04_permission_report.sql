@@ -1,8 +1,6 @@
 /*
 ================================================================================
   TSI_DB — security/04_permission_report.sql
-  Catalog report: one readable row per principal / object / permission / state.
-  Intended as a screenshot source for the assignment report.
 ================================================================================
 */
 USE TSI_DB;

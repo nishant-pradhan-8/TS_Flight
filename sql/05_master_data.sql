@@ -2,10 +2,6 @@
 ================================================================================
   TSI_DB — 05_master_data.sql
   Geography, airlines, aircraft, flights, flight meals, customers, passengers.
-  Deterministic. Uses real IATA city/airport codes; airlines are FICTIONAL.
-  Time zone convention: all DATETIMEOFFSET values use +08:00 (Singapore) unless
-  a city-specific offset is required for arrival after departure consistency.
-  See README for timezone notes.
 ================================================================================
 */
 USE TSI_DB;

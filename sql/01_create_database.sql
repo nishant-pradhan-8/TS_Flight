@@ -2,7 +2,6 @@
 ================================================================================
   TSI_DB — 01_create_database.sql
   Creates the TSI_DB database if it does not exist.
-  Re-runnable. Open and execute in SSMS (or any SQL Server client).
 ================================================================================
 */
 SET NOCOUNT ON;

@@ -1,36 +1,8 @@
 /*
-================================================================================
   Member B — 04_optimization.sql
-  Objects:
-    - dbo.vw_CreditEntryUsage (indexed view, SCHEMABINDING)
-    - unique clustered index on vw_CreditEntryUsage(credit_entry_id)
-    - IX_CREDIT_ENTRY_account_expiry on CREDIT_ENTRY
-        (credit_account_id, expiry_date) INCLUDE (amount_issued, issue_date)
-    - Rewrite of remaining-credit lookups in dbo.usp_CreateBooking to use
-      vw_CreditEntryUsage WITH (NOEXPAND)
-
   Purpose:
     Pre-aggregate CREDIT_USAGE so remaining-credit lookups (booking FIFO and
     Student 3 Q3.5 liability) avoid scanning/grouping the usage table per entry.
-
-  SET options required for DML on tables with indexed views:
-    QUOTED_IDENTIFIER ON, ANSI_NULLS ON, ARITHABORT ON, ANSI_WARNINGS ON,
-    ANSI_PADDING ON, CONCAT_NULL_YIELDS_NULL ON, NUMERIC_ROUNDABORT OFF.
-    sqlcmd needs -I. Existing feature/test scripts already set these (Member A
-    procedure/tests; B procedure/tests). Baseline load scripts (07a/07b) that
-    insert CREDIT_USAGE without these session options would break — they are
-    historical loaders, not re-run under normal ops. Verify with sqlcmd -I.
-
-  Evidence: sql/evidence/B_cancellation_credit/
-  Synthetic scale: schema perf (CREDIT_USAGE small ~143 rows → expected needed)
-
-  How to explain in a presentation:
-    1. Indexed view materialises SUM(amount_applied) per credit_entry_id.
-    2. NOEXPAND forces the optimizer to use the materialised aggregate.
-    3. Covering index on CREDIT_ENTRY supports account+expiry FIFO seeks.
-    4. Write path pays for maintaining the indexed view on every CREDIT_USAGE DML.
-    5. At ~143 usage rows, gains need a synthetic perf scale test to show clearly.
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

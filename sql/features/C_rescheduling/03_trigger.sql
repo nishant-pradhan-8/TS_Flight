@@ -1,40 +1,8 @@
 /*
-================================================================================
   Member C — 03_trigger.sql
-  Object: dbo.trg_RESCHEDULE_LOG_validate (AFTER INSERT on RESCHEDULE_LOG)
-
   Purpose:
     Defence-in-depth validation of every RESCHEDULE_LOG insert (including raw
     inserts that bypass usp_RescheduleTicket).
-
-  Business rules enforced (each proven 0 violating rows on baseline):
-    - Old/new flights same airline and same origin/destination airports
-    - Ticket class has a fare on the new flight
-    - requested_datetime at least 24 hours before old flight departure
-    - New departure within 1 year of ticket.original_departure_dt
-    - New flight airline matches BOOKING.airline_id
-    - Chain continuity: old = previous log's new, or original booked flight
-      for the first log row (matched via original_departure_dt + booking airline)
-
-  Parameters: n/a (trigger)
-
-  Error codes (50350–50359):
-    50350 ROUTE_OR_AIRLINE_MISMATCH
-    50351 NO_FARE_FOR_CLASS
-    50352 REQUEST_WITHIN_24H
-    50353 OUTSIDE_ONE_YEAR_WINDOW
-    50354 BOOKING_AIRLINE_MISMATCH
-    50355 CHAIN_CONTINUITY
-
-  How to explain in a presentation:
-    1. AFTER INSERT, set-based over inserted — never updates RESCHEDULE_LOG.
-    2. Each check was a whole-table SELECT returning 0 rows before CREATE.
-    3. Chain continuity stops “jump” logs that skip an intermediate flight.
-    4. Complements usp_RescheduleTicket; catches hand-crafted inserts.
-    5. Error range 50350+ keeps trigger failures distinct from procedure 50301+.
-
-  Tests: sql/tests/C_trigger.sql
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

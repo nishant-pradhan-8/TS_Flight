@@ -1,9 +1,7 @@
 /*
 ================================================================================
   TSI_DB — 07a_scenarios.sql
-  Hand-crafted scenario bookings SC-001 … with labelled comments.
-  Future flights (Dec 2026+) kept CONFIRMED for live demos where required.
-  Uses +08:00 throughout. Deterministic lookups by flight_number + date.
+  Hand-crafted scenario bookings
 ================================================================================
 */
 USE TSI_DB;

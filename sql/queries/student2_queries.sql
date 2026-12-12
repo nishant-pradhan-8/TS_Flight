@@ -1,16 +1,6 @@
 /*
-================================================================================
   TSI_DB — student2_queries.sql
   Assignment queries Q2.1 – Q2.5 (read-only SELECTs only).
-  Project as-of date: 2026-11-24. Currency: SGD.
-  Shared definitions:
-    - Travel date = SCHEDULED_FLIGHT.departure_dt of TICKET.scheduled_flight_id
-    - Travelling = TICKET.status_code <> 'CANCELLED'
-    - Booking airline = BOOKING.airline_id
-    - Duration = DATEDIFF(MINUTE, departure_dt, arrival_dt)
-    - Meal service level = match duration to MEAL_SERVICE_LEVEL
-      [min_duration_min, max_duration_min) with NULL max = open-ended
-================================================================================
 */
 USE TSI_DB;
 GO
@@ -19,30 +9,11 @@ SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
 
-/*==============================================================================
+/*
   Q2.1 — Flights to a city, shortest duration first
   Requirement: Display the sorted details of flights to a given city code with
     the least duration flight displayed first.
-  Interpretation: One row per recurring FLIGHT whose destination airport’s city
-    matches @city_code. Duration is derived from each SCHEDULED_FLIGHT instance.
-    Profile check: every flight in TSI_DB has a CONSTANT duration across its
-    scheduled departures (MIN = MAX). The query still detects variance: when
-    constant it exposes a single duration; when variable it exposes MIN / AVG /
-    MAX and sorts by the average. Sort key = sort_duration_min ASC, then
-    flight_number.
-  Parameters (verified):
-    @city_code = 'SIN'  -- 28 destination flights, many different durations
-  How to explain this query:
-    1. Join FLIGHT → destination AIRPORT/CITY (filter) and origin AIRPORT/CITY.
-    2. Aggregate SCHEDULED_FLIGHT durations per flight (MIN/AVG/MAX + count).
-    3. duration_is_constant = 1 when MIN = MAX; otherwise variable columns fill.
-    4. sort_duration_min is AVG when variable, else the constant minutes.
-    5. hh:mm comes from that sort duration so the list reads shortest-first.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=28, elapsed=8 ms, logical reads=3363
-    (SCHEDULED_FLIGHT 3067 + AIRPORT 180 + CITY 58 + AIRLINE 56 + FLIGHT 2)
-    Cross-check: PASS (subquery COUNT=28; shortest avg=70, longest avg=780)
-==============================================================================*/
+*/
 DECLARE @city_code CHAR(3) = 'SIN';
 
 SET STATISTICS IO ON;
@@ -141,9 +112,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q2.1 cross-check (subquery durations then outer ORDER BY)
-------------------------------------------------------------------------------*/
+/* Q2.1 cross-check (subquery durations then outer ORDER BY) */
 DECLARE @city_code CHAR(3) = 'SIN';
 
 ;WITH per_flight AS (
@@ -170,25 +139,10 @@ SELECT
 FROM per_flight;
 GO
 
-
-/*==============================================================================
+/*
   Q2.2 — Non-vegetarian meal types offered on flights
   Requirement: Display the types of non-vegetarian meals offered on flights.
-  Interpretation: Distinct MEAL rows linked via FLIGHT_MEAL where
-    meal_category = 'Non-Vegetarian', with the count of distinct flights that
-    offer each meal. Sorted by meal_name.
-  Parameters: none
-  How to explain this query:
-    1. FLIGHT_MEAL is the offer catalogue (meals on the recurring FLIGHT).
-    2. Restrict MEAL to Non-Vegetarian (includes child non-veg meals).
-    3. GROUP BY meal_name so each type appears once with a flight count.
-    4. Alphabetical ORDER BY meal_name for a stable catalogue listing.
-    5. Unused non-veg meals with no FLIGHT_MEAL link do not appear (not offered).
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=6, elapsed=0 ms (CPU=1 ms), logical reads=44
-    (MEAL 30 + FLIGHT_MEAL 14)
-    Cross-check: PASS (EXISTS/DISTINCT count=6; per-meal flight counts match)
-==============================================================================*/
+*/
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
@@ -208,9 +162,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q2.2 cross-check (EXISTS / DISTINCT meal list + separate COUNT)
-------------------------------------------------------------------------------*/
+/* Q2.2 cross-check (EXISTS / DISTINCT meal list + separate COUNT) */
 SELECT COUNT(*) AS cross_check_distinct_nonveg_meals
 FROM (
     SELECT DISTINCT m.meal_name
@@ -236,25 +188,11 @@ WHERE m.meal_category = N'Non-Vegetarian'
 ORDER BY m.meal_name;
 GO
 
-
-/*==============================================================================
+/*
   Q2.3 — Countries served
   Requirement: Show the names of countries to which TSI provides flight
     reservations. Ensure that duplicate country names are eliminated.
-  Interpretation: Distinct country_name of destination airports on FLIGHTs that
-    have at least one SCHEDULED_FLIGHT. Alphabetical sort.
-  Parameters: none
-  How to explain this query:
-    1. Start from FLIGHT destinations that actually have schedule rows.
-    2. Walk AIRPORT → CITY → COUNTRY to the destination country name.
-    3. DISTINCT (or GROUP BY) removes repeated country names across routes.
-    4. Alphabetical ORDER BY makes the served-country list easy to scan.
-    5. Origin-only countries that are never a destination are excluded.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=10, elapsed=1 ms, logical reads=237
-    (SCHEDULED_FLIGHT 157 + FLIGHT 30 + AIRPORT 28 + CITY 20 + COUNTRY 2)
-    Cross-check: PASS (GROUP BY same 10 names; EXCEPT both ways = 0 rows)
-==============================================================================*/
+*/
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
@@ -276,9 +214,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q2.3 cross-check A (GROUP BY) and B (EXCEPT both ways → empty)
-------------------------------------------------------------------------------*/
+/* Q2.3 cross-check A (GROUP BY) and B (EXCEPT both ways → empty) */
 SELECT
     co.country_name
 FROM dbo.FLIGHT AS f
@@ -333,29 +269,12 @@ SELECT
     ) AS g_minus_d) AS group_except_distinct_rows;
 GO
 
-
-/*==============================================================================
+/*
   Q2.4 — Scheduled flights in 2025 per airline, with ROLLUP
   Requirement: For each airline, the total number of flights scheduled in year
     2025. The result should contain both a detailed breakup and a summary for
     flights for each airline along with an overall summary.
-  Interpretation: Count SCHEDULED_FLIGHT rows with YEAR(departure_dt) = 2025.
-    GROUP BY ROLLUP(airline_name, flight_number) → per-flight detail, per-
-    airline subtotals, grand total. Readable labels via GROUPING(). LEFT JOIN
-    from AIRLINE with the year filter in the ON clause so an airline with no
-    2025 schedules still appears (scheduled_count = 0 at the airline level).
-  Parameters: none (year fixed at 2025 by the requirement)
-  How to explain this query:
-    1. Start from every AIRLINE so zero-activity carriers are not dropped.
-    2. Attach FLIGHT then SCHEDULED_FLIGHT only when departure year = 2025.
-    3. ROLLUP expands to flight detail, airline totals, and a grand total.
-    4. GROUPING() replaces NULL rollup markers with 'All flights' / 'Total'.
-    5. Grand total must equal a plain COUNT(*) of 2025 scheduled flights.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=68, elapsed=2 ms, logical reads=169
-    (SCHEDULED_FLIGHT 157 + FLIGHT 10 + AIRLINE 2)
-    Cross-check: PASS (ROLLUP grand total 1064 = plain COUNT(*) of 2025 SF)
-==============================================================================*/
+*/
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
@@ -388,9 +307,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q2.4 cross-check (plain COUNT(*) of 2025 SF vs ROLLUP grand total)
-------------------------------------------------------------------------------*/
+/* Q2.4 cross-check (plain COUNT(*) of 2025 SF vs ROLLUP grand total) */
 SELECT COUNT(*) AS plain_count_2025
 FROM dbo.SCHEDULED_FLIGHT AS sf
 WHERE YEAR(sf.departure_dt) = 2025;
@@ -413,8 +330,7 @@ FROM rollup_rows
 WHERE grouping_id = 3;  -- both airline_name and flight_number grouped
 GO
 
-
-/*==============================================================================
+/*
   Q2.5 — Meal demand by meal-service band (additional business query)
   Business value: Catering and menu planning — for each duration-based meal
     service band (REFRESHMENT / SINGLE_MEAL / MULTI_MEAL), quantify travelling
@@ -422,30 +338,7 @@ GO
     Non-Vegetarian / child meal), rank meals inside the band, and compare how
     many distinct meals are offered on that band’s flights versus how many are
     actually requested. Helps planners stock the right menus per haul length.
-  Interpretation:
-    - Derive each SCHEDULED_FLIGHT’s service level by matching duration to
-      MEAL_SERVICE_LEVEL ranges [min, max).
-    - Travelling tickets = status_code <> 'CANCELLED' on that SF.
-    - Requested meal = TICKET.meal_id IS NOT NULL; child meal = MEAL.is_child_meal.
-    - Offered meals = distinct MEAL on FLIGHT_MEAL for flights that have at
-      least one SF in the band.
-    - Window: SUM() OVER (PARTITION BY band) for %-share; RANK within band.
-  Parameters: none
-  How to explain this query:
-    1. CTE sf_band tags every scheduled flight with its meal-service band.
-    2. Band ticket stats count travelling pax and how many requested a meal.
-    3. Requested meals are aggregated per (band, meal) with category flags.
-    4. Window SUM/RANK give each meal’s share and rank inside its band.
-    5. Offered-vs-requested distinct counts highlight unused catalogue items.
-  Baseline (SET STATISTICS IO, TIME ON; measured against TSI_DB):
-    rows=19, elapsed=794 ms, logical reads=8674
-    (TICKET 8424 + Worktable 116 + SCHEDULED_FLIGHT 120 + MEAL_SERVICE_LEVEL 8
-     + MEAL 4 + FLIGHT_MEAL 2)
-    Cross-check: PASS (band travelling/with_meal match independent aggregate;
-      overall distinct meals requested = 12)
-  Data note: 12 distinct meals requested (≥4); unused catalogue meals stay
-    off FLIGHT_MEAL / ticket requests by design.
-==============================================================================*/
+*/
 SET STATISTICS IO ON;
 SET STATISTICS TIME ON;
 
@@ -563,9 +456,7 @@ SET STATISTICS IO OFF;
 SET STATISTICS TIME OFF;
 GO
 
-/*------------------------------------------------------------------------------
-  Q2.5 cross-check (independent band travelling counts + requested totals)
-------------------------------------------------------------------------------*/
+/* Q2.5 cross-check (independent band travelling counts + requested totals) */
 ;WITH sf_band AS (
     SELECT
         sf.scheduled_flight_id,

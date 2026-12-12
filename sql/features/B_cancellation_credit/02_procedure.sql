@@ -1,52 +1,9 @@
 /*
-================================================================================
   Member B — 02_procedure.sql
-  Object: dbo.usp_CancelTicket
-
   Purpose:
     Cancel one active ticket under the 24-hour rule. Issue travel credit or
     forfeit the full ticket value. Never cash-refund. Create CREDIT_ACCOUNT /
     CREDIT_ENTRY when credit is issued.
-
-  Business rules enforced:
-    - Ticket must exist and be active (CONFIRMED/RESCHEDULED)
-    - Current flight departure must be AFTER request time
-    - Refuse if cancel would leave age<=12 on same booking+segment with no
-      accompanying adult and no UM
-    - Refuse if an active lap infant is linked to this adult ticket
-      (message: cancel the infant first)
-    - 24-hour rule: departure - request >= 24:00:00 → CREDIT; else FORFEITED
-    - Total value = fare_paid + um_fee_charged + extra_baggage_charge
-      + SUM(reschedule_fee + fare_difference_charged)
-    - Reject total_value = 0
-    - Effects in one transaction; UPDLOCK/HOLDLOCK on ticket then credit rows
-      in ascending key order
-
-  Parameters:
-    @ticket_id INT
-    @RequestDateTime DATETIMEOFFSET(0) = NULL  -- ISNULL(..., SYSDATETIMEOFFSET())
-
-  Result set (one row):
-    ticket_id, outcome ('CREDIT'|'FORFEITED'), total_value, credit_issued,
-    forfeited_amount, credit_expiry_date (NULL when forfeited)
-
-  Error codes (50201+):
-    50201 TICKET_NOT_FOUND
-    50202 TICKET_NOT_ACTIVE
-    50203 DEPARTURE_NOT_AFTER_REQUEST
-    50204 CHILD_LEFT_UNACCOMPANIED
-    50205 LAP_INFANT_MUST_CANCEL_FIRST
-    50206 ZERO_VALUE_TICKET
-
-  How to explain in a presentation:
-    1. Lock the ticket first, compute total + 24h outcome, then write cancel.
-    2. Child / lap-infant guards run before any permanent write.
-    3. Credit account insert is race-safe via UQ_CREDIT_ACCOUNT_customer_id.
-    4. Exactly 24 hours uses DATEADD(HOUR,24) and counts as CREDIT.
-    5. No PAYMENT rows — credit only, never cash refund.
-
-  Tests: sql/tests/B_procedure.sql
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

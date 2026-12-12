@@ -1,6 +1,0 @@
-PASS C_C01 +10 min rejected expected=547 actual=547
-PASS C_C02 +25 h rejected expected=547 actual=547
-PASS C_C03 +3 h accepted expected=accepted actual=accepted
-PASS C_C04 boundary 30 min accepted expected=accepted actual=accepted
-PASS C_C05 boundary 1200 min accepted expected=accepted actual=accepted
-PASS C_C06 outside boundaries rejected expected=547/547 actual=547/547

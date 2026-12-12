@@ -1,39 +1,8 @@
 /*
-================================================================================
   Member B — 01_constraint.sql
-  Object: CK_PASSENGER_passport_format (CHECK on dbo.PASSENGER.passport_number)
-
   Purpose:
     Enforce a passport-number format that matches every existing baseline row
     and rejects blank, lowercase, symbol-laden, too-short, and too-long values.
-
-  DESIGN ASSUMPTION (case study gives no format):
-    The case study does not define passport format. We chose the STRICTEST rule
-    that ALL current PASSENGER rows satisfy, after profiling TSI_DB:
-      - LEN 9..13 (bulk rows are 9-char P######SG; scenario rows SCEN-* are 11-13)
-      - Characters: uppercase A-Z, digits 0-9, and hyphen '-' only
-      - Binary collation (Latin1_General_BIN) so [A-Z] is case-sensitive
-    Rejected stricter A-Z0-9-only / 6-9 length because 9 scenario passports
-    contain hyphens and exceed 9 characters (e.g. SCEN-INF-SEAT). All 25,009
-    rows are already uppercase; none are blank or contain other symbols.
-
-  Business rules enforced:
-    - passport_number length BETWEEN 9 AND 13
-    - Only [A-Z0-9-] under Latin1_General_BIN (lowercase rejected)
-
-  Parameters: n/a (DDL)
-
-  Error codes: enforced by SQL Server CHECK violation (547), not THROW.
-
-  How to explain in a presentation:
-    1. Profile first — never invent a format that breaks seeded data.
-    2. Binary collation makes the CHECK truly case-sensitive.
-    3. Hyphen is allowed only because scenario passports need it.
-    4. Length 9-13 is the intersection of bulk and scenario patterns.
-    5. WITH CHECK validates every existing row at create time.
-
-  Tests: sql/tests/B_constraint.sql (B_C01..B_C06)
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

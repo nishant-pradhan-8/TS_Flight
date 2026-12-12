@@ -1,8 +1,7 @@
 /*
 ================================================================================
   TSI_DB — 04_reference_data.sql
-  Fully populate lookup / reference tables. Deterministic; re-runnable
-  (clears dependent meal links then meals, then reloads lookups).
+  Fully populate lookup / reference tables. Deterministic;
 ================================================================================
 */
 USE TSI_DB;

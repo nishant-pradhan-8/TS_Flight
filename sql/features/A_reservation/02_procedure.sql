@@ -1,61 +1,8 @@
 /*
-================================================================================
   Member A — 02_procedure.sql
-  Objects:
-    - dbo.TicketLineType (user-defined table type)
-    - dbo.seq_booking_ref (SEQUENCE)
-    - dbo.usp_CreateBooking (procedure)
-
   Purpose:
     Create a validated booking with tickets and payments in one transaction.
     Age category is computed from DOB and flight departure date (never passed in).
-
-  Business rules enforced: see FEATURE_CONTRACT §3 (airline match, trip type,
-    passenger cap, age/infant/UM/wheelchair/meal/baggage, seat capacity with
-    UPDLOCK/HOLDLOCK on fares, gap rule, double-booking index, R12 payment totals,
-    credit earliest-expiry-first).
-
-  Parameters:
-    @customer_id, @airline_id, @trip_type_code, @tickets (TicketLineType READONLY),
-    @payment_method_code (CARD|CASH), @use_credit BIT = 0,
-    @RequestDateTime DATETIMEOFFSET(0) = NULL,
-    @booking_id INT OUTPUT, @booking_ref VARCHAR(10) OUTPUT
-
-  Error codes (50101+):
-    50101 CUSTOMER_NOT_FOUND
-    50102 AIRLINE_NOT_FOUND
-    50103 TRIP_TYPE_NOT_FOUND
-    50104 NO_TICKET_LINES
-    50105 PAYMENT_METHOD_INVALID
-    50106 FLIGHT_AIRLINE_MISMATCH
-    50107 FLIGHT_NOT_FUTURE
-    50108 TRIP_TYPE_STRUCTURE
-    50109 PASSENGER_SEGMENT_CLASS
-    50110 FARE_MISSING
-    50111 PASSENGER_CAP
-    50112 PASSENGER_OR_AGE
-    50113 INFANT_SEATING
-    50114 LAP_ADULT
-    50115 LAP_ADULT_CAPACITY
-    50116 UNACCOMPANIED_UM
-    50117 WHEELCHAIR_NOT_OFFERED
-    50118 MEAL_RULE
-    50119 BAGGAGE_NEGATIVE
-    50120 SEAT_CAPACITY
-    50121 GAP_RULE
-    50122 DOUBLE_BOOKING
-    50123 CREDIT_UNAVAILABLE
-    50124 CREDIT_ACCOUNT_MISSING
-
-  How to explain in a presentation:
-    1. Validate everything before opening a write transaction.
-    2. Lock fare rows (UPDLOCK, HOLDLOCK) in key order before counting seats.
-    3. Insert non-LAP tickets first so lap_adult_ticket_id can be resolved set-based.
-    4. Payments always sum exactly to ticket totals (R12); credit is FIFO by expiry.
-    5. booking_ref uses SEQUENCE prefix NB so it never collides with BK/SC seeds.
-
-  Tests: sql/tests/A_procedure.sql (positive + negative cases)
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

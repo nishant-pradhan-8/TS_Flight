@@ -1,3 +1,0 @@
-type,table_name,name,rule
-FILTERED UNIQUE INDEX,TICKET,UQ_TICKET_lap_adult_ticket_id,([lap_adult_ticket_id] IS NOT NULL)
-FILTERED UNIQUE INDEX,TICKET,UQ_TICKET_passenger_flight_active,"([status_code]<>CONVERT([varchar](12),'CANCELLED'))"

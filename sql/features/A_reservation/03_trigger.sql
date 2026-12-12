@@ -1,33 +1,8 @@
 /*
-================================================================================
   Member A — 03_trigger.sql
-  Object: dbo.trg_TICKET_guard (AFTER INSERT, UPDATE ON dbo.TICKET)
-
   Purpose:
     Defence-in-depth: reject invalid TICKET rows even when DML bypasses
     usp_CreateBooking (raw INSERT/UPDATE).
-
-  Business rules enforced (error 50150–50157):
-    50150 TICKET_AIRLINE_MISMATCH
-    50151 TICKET_SEAT_CAPACITY
-    50152 TICKET_PASSENGER_CAP
-    50153 TICKET_UM_NOT_OFFERED
-    50154 TICKET_WHEELCHAIR_NOT_OFFERED
-    50155 TICKET_MEAL_NOT_OFFERED
-    50156 TICKET_CHILD_MEAL_AGE
-    50157 TICKET_LAP_ADULT_LINK
-
-  Parameters: n/a (trigger)
-
-  How to explain in a presentation:
-    1. AFTER trigger; set-based over inserted; never UPDATEs TICKET (no recursion).
-    2. UPDATE(col) gates skip work on B cancel / C reschedule when irrelevant.
-    3. Capacity only when a row becomes/stays active and seat-occupying.
-    4. Each check was proven as a SELECT returning 0 rows on baseline data.
-    5. Complements the filtered unique index and usp_CreateBooking validations.
-
-  Tests: sql/tests/A_trigger.sql
-================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

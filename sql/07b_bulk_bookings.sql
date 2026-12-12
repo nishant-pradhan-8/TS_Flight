@@ -1,14 +1,7 @@
 /*
 ================================================================================
   TSI_DB — 07b_bulk_bookings.sql
-  Deterministic set-based bulk bookings (prefix BK). Targets 60k–100k tickets.
-
-  Mix (by bookings): ~65% OW / ~28% RT / ~7% MC (≥1,500 MC).
-  Pax/booking: ~50% 1, ~25% 2, ~17% 3–4, ~6% 5–6, ~2% 7…cap (infants count).
-  Age mix every month: ADT 70–78%, SNR 6–9%, CHD 8–12%, INF 2–4% (~70% lap).
-  R19: no overlapping active tickets per passenger; ≥2h between consecutive segs.
-  Credit: ≥100 used entries, ≥50 valid unused as-of 2026-11-24; R17 FIFO usage.
-  Keeps R1–R18. Does not touch SC-* scenario rows.
+  Deterministic set-based bulk bookings (prefix BK).
 ================================================================================
 */
 USE TSI_DB;

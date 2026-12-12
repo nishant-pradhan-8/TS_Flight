@@ -2,7 +2,7 @@
 
 | ID | Topic | Resolution |
 |----|-------|------------|
-| I01 | SQL Server version placeholder in DDL.md | Filled as SQL Server 2022 CU28 Developer Edition (Linux Docker). Scripts avoid post-2022-only features. |
+| I01 | SQL Server version | Target is SQL Server 2022 CU28 Developer Edition (Linux Docker). Scripts avoid post-2022-only features. |
 | I02 | Timezone per airport city | Chose **+08:00 consistently** for all DATETIMEOFFSET values for reproducibility. Documented in README. |
 | I03 | PASSENGER DOB vs GETDATE() | CK uses fixed as-of date `2026-11-24` (deterministic). |
 | I04 | Helper table `_FLIGHT_DURATION` | **Resolved — dropped.** Planned block minutes exist only as script-local `@Flights` / `@FlightDur` while generating meals and `arrival_dt`. After load, duration is always `DATEDIFF(MINUTE, departure_dt, arrival_dt)` (A6). `05` drops `_FLIGHT_DURATION` if an older build left it behind. |

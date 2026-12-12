@@ -2,10 +2,6 @@
 ================================================================================
   TSI_DB — security/01_logins_users.sql
   Server logins, database users, custom roles, and role membership.
-
-  Re-runnable: drop memberships → users → roles → logins (safe order), then recreate.
-  Passwords are PLACEHOLDERS only — replace '<<SET_STRONG_PASSWORD>>' before production.
-  CHECK_POLICY = ON. No user is placed in db_owner / db_datareader / db_datawriter / sysadmin.
 ================================================================================
 */
 SET QUOTED_IDENTIFIER ON;
@@ -50,7 +46,6 @@ GO
 
 /*
   CREATE LOGINS
-  Password is a PLACEHOLDER only
 */
 CREATE LOGIN tsi_reservation_agent
     WITH PASSWORD = N'<<STRONG_PASSWORD_1a!>>',
